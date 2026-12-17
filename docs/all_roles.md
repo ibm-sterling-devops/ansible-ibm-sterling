@@ -1,6 +1,7 @@
 # All roles
 
 * [cd_deploy](roles/cd_deploy.md)
+* [cd_glauth](roles/cd_glauth.md)
 * [cdws_deploy](roles/cdws_deploy.md)
 * [itx_rs_deploy](roles/itx_rs_deploy.md)
 * [itxa_deploy](roles/itxa_deploy.md)

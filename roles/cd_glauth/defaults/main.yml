@@ -1,0 +1,44 @@
+---
+glauth_namespace: "{{ lookup('env', 'GLAUTH_NAMESPACE') | default('sterling-cdnode01-glauth', true) }}"
+glauth_image: docker.io/glauth/glauth:v2.5.5
+
+glauth_base_dn: "{{ lookup('env', 'GLAUTH_BASE_DN') | default('dc=company,dc=com', true) }}"
+# Empty means a random password. It is generated once and kept in the Secret glauth-bind-credentials
+glauth_bind_password: "{{ lookup('env', 'GLAUTH_BIND_PASSW0RD') | default('', true) }}"
+glauth_universal_password: "{{ lookup('env', 'GLAUTH_UNIVERSAL_PASSW0RD') | default('passw0rd', true) }}"
+glauth_debug: "{{ lookup('env', 'GLAUTH_DEBUG') | default('false', true) | bool }}"
+
+# ClusterIP is enough when the LDAP clients (e.g. Connect:Direct) run in the same cluster
+glauth_service_type: "{{ lookup('env', 'GLAUTH_SERVICE_TYPE') | default('ClusterIP', true) }}"
+
+# Groups served by GLAuth. gidnumber must be unique
+glauth_groups:
+  - name: svcaccts
+    gidnumber: 6500
+  - name: cdadmins
+    gidnumber: 6505
+  - name: cdusers
+    gidnumber: 6510
+  - name: siadmins
+    gidnumber: 6515
+  - name: siusers
+    gidnumber: 6520
+
+# Users served by GLAuth. uidnumber must be unique, primarygroup is a gidnumber from glauth_groups
+# DN of a user is cn=<name>,ou=<primary group name>,ou=users,<glauth_base_dn>
+glauth_users:
+  - name: ldapbind01
+    uidnumber: 1000
+    primarygroup: 6500
+    password: "{{ glauth_bind_password }}"
+    capabilities:
+      - action: search
+        object: "*"
+  - name: cdadmin01
+    uidnumber: 1010
+    primarygroup: 6505
+    password: "{{ glauth_universal_password }}"
+  - name: cduser01
+    uidnumber: 1020
+    primarygroup: 6510
+    password: "{{ glauth_universal_password }}"

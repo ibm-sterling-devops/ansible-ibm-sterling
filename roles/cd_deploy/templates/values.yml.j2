@@ -134,7 +134,7 @@ pvClaim:
   # Storage class name: Name of the storage class for dynamic provisioning.
   storageClassName: "{{ storage_class_matrix[ storage_class_provider ].rwx }}"
   # Access mode: How the PVC can be accessed (e.g., ReadWriteOnce, ReadOnlyMany, ReadWriteMany).
-  accessMode: "ReadWriteMany"
+  accessMode: "{{ storage_class_mode }}"
   # Selector: Labels to match for binding to a specific PV.
   selector:
     label: ""  # Label key
@@ -368,35 +368,35 @@ route:
 ldap:
   # Enable/Disable LDAP support in container which in only available when container
   # under provided custom SCC or basline PSS.
-  enabled: false
+  enabled: {{ cd_ldap_enabled | lower }}
   # Host: LDAP server hostname.
-  host: ""
+  host: "{{ cd_ldap_host }}"
   # Port: LDAP server port.
-  port: 
+  port: {{ cd_ldap_port }}
   # Domain: LDAP domain.
-  domain: ""
+  domain: "{{ cd_ldap_domain }}"
   # TLS: Use LDAPS (true) or LDAP (false).
-  tls: false
+  tls: {{ cd_ldap_tls | lower }}
   # Start TLS: Enable start TLS.
-  startTls: false
+  startTls: {{ cd_ldap_start_tls | lower }}
   # CA cert: Name of CA certificate file for TLS.
-  caCert: ""
+  caCert: "{{ cd_ldap_ca_cert }}"
   # TLS req cert: Certificate requirement level (never, allow, try, demand, hard).
-  tlsReqcert: "never"
+  tlsReqcert: "{{ cd_ldap_tls_reqcert }}"
   # Default bind DN: Default bind distinguished name.
-  defaultBindDn: ""
+  defaultBindDn: "{{ cd_ldap_default_bind_dn }}"
   # Default auth token type: Type of auth token.
-  defaultAuthtokType: ""
+  defaultAuthtokType: "{{ cd_ldap_default_authtok_type }}"
   # Default auth token: Auth token value.
-  defaultAuthtok: ""
+  defaultAuthtok: "{{ cd_ldap_default_authtok }}"
   # Client validation: Enable client-side TLS validation.
-  clientValidation: false
+  clientValidation: {{ cd_ldap_client_validation | lower }}
   # Client cert: Client certificate file name.
-  clientCert: ""
+  clientCert: "{{ cd_ldap_client_cert }}"
   # Client key: Client key file name.
-  clientKey: ""
+  clientKey: "{{ cd_ldap_client_key }}"
   # Override shell: Override shell to Bash.
-  override_shell_enabled: false
+  override_shell_enabled: {{ cd_ldap_override_shell_enabled | lower }}
 
 # CDFA: Integrated File Agent configuration.
 cdfa:

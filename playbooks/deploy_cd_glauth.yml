@@ -1,0 +1,27 @@
+---
+- name: Deploy GLAuth and IBM Sterling Connect:Direct with LDAP authentication on RedHat OpenShift
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    # LDAP section of the Connect:Direct helm chart, pointing to GLAuth (role cd_glauth).
+    # glauth_bind_password is defined by the role cd_glauth (GLAUTH_BIND_PASSW0RD or random)
+    cd_ldap_enabled: true
+    cd_ldap_host: "glauth-svc.{{ glauth_namespace }}.svc.cluster.local"
+    cd_ldap_port: 389
+    cd_ldap_domain: "{{ glauth_base_dn }}"
+    cd_ldap_tls: false
+    cd_ldap_start_tls: false
+    cd_ldap_ca_cert: ""
+    cd_ldap_tls_reqcert: "never"
+    cd_ldap_default_bind_dn: "cn=ldapbind01,ou=svcaccts,ou=users,{{ glauth_base_dn }}"
+    cd_ldap_default_authtok_type: "password"
+    cd_ldap_default_authtok: "{{ glauth_bind_password }}"
+    cd_ldap_client_validation: false
+    cd_ldap_client_cert: ""
+    cd_ldap_client_key: ""
+    cd_ldap_override_shell_enabled: false
+  roles:
+    - cd_glauth
+    - cd_deploy

@@ -1,0 +1,20 @@
+---
+# 1. Fail if required parameters are not set
+# -----------------------------------------------------------------------------
+- name: "Fail if required properties have not been provided"
+  ansible.builtin.assert:
+    that:
+      - glauth_namespace is defined and glauth_namespace != ""
+      - glauth_base_dn is defined and glauth_base_dn != ""
+      - glauth_universal_password is defined and glauth_universal_password != ""
+    fail_msg: "One or more required properties have not been set"
+
+# 2. Fail if users or groups have duplicated ids, GLAuth does not accept them
+# -----------------------------------------------------------------------------
+- name: "Fail if there are duplicated uidnumber or gidnumber"
+  ansible.builtin.assert:
+    that:
+      - (glauth_users | map(attribute='uidnumber') | list | unique | length) == (glauth_users | length)
+      - (glauth_groups | map(attribute='gidnumber') | list | unique | length) == (glauth_groups | length)
+      - (glauth_users | map(attribute='primarygroup') | list | difference(glauth_groups | map(attribute='gidnumber') | list)) | length == 0
+    fail_msg: "uidnumber and gidnumber must be unique and every primarygroup must be a gidnumber of glauth_groups"

@@ -11,7 +11,7 @@ cd_action: "{{ lookup('env', 'CD_ACTION') | default('install', true) }}"
 # -----------------------------------------------------------------------------------------------------------------
 cd_namespace: "{{ lookup('env', 'CD_NAMESPACE') | default('sterling-cdnode01-dev01', true) }}"
 cd_nodename: "{{ lookup('env', 'CD_NODENAME') | default('CDNODE01', true) }}" # Specify the node of C:D application
-cd_version: "{{ lookup('env', 'CD_VERSION') | default('6.4.0.5-iFix019-2026-05-22', true) }}"
+cd_version: "{{ lookup('env', 'CD_VERSION') | default('6.5.0.0-iFix005-2026-11-26', true) }}"
 
 cd_license_type: "{{ lookup('env', 'CD_LICENSE_TYPE') | default('non-prod', true) }}" # prod or no-prod
 cd_env_timezone: "{{ lookup('env', 'CD_ENV_TIMEZONE') | default('UTC', true) }}"
@@ -34,11 +34,30 @@ cd_actions_defaults:
 
 cd_upgradecompcheck: "{{ cd_actions_defaults[cd_action].upgradecompcheck }}"
 
+# LDAP (ldap section of the helm chart). It is only available when the container runs under a custom SCC or baseline PSS
+# -----------------------------------------------------------------------------
+cd_ldap_enabled: "{{ lookup('env', 'CD_LDAP_ENABLED') | default(false, true) | bool }}"
+cd_ldap_host: "{{ lookup('env', 'CD_LDAP_HOST') | default('', true) }}"
+cd_ldap_port: "{{ lookup('env', 'CD_LDAP_PORT') | default('', true) }}"
+cd_ldap_domain: "{{ lookup('env', 'CD_LDAP_DOMAIN') | default('', true) }}"
+cd_ldap_tls: "{{ lookup('env', 'CD_LDAP_TLS') | default(false, true) | bool }}"
+cd_ldap_start_tls: "{{ lookup('env', 'CD_LDAP_START_TLS') | default(false, true) | bool }}"
+cd_ldap_ca_cert: "{{ lookup('env', 'CD_LDAP_CA_CERT') | default('', true) }}"
+cd_ldap_tls_reqcert: "{{ lookup('env', 'CD_LDAP_TLS_REQCERT') | default('never', true) }}" # never, allow, try, demand, hard
+cd_ldap_default_bind_dn: "{{ lookup('env', 'CD_LDAP_DEFAULT_BIND_DN') | default('', true) }}"
+cd_ldap_default_authtok_type: "{{ lookup('env', 'CD_LDAP_DEFAULT_AUTHTOK_TYPE') | default('', true) }}"
+cd_ldap_default_authtok: "{{ lookup('env', 'CD_LDAP_DEFAULT_AUTHTOK') | default('', true) }}"
+cd_ldap_client_validation: "{{ lookup('env', 'CD_LDAP_CLIENT_VALIDATION') | default(false, true) | bool }}"
+cd_ldap_client_cert: "{{ lookup('env', 'CD_LDAP_CLIENT_CERT') | default('', true) }}"
+cd_ldap_client_key: "{{ lookup('env', 'CD_LDAP_CLIENT_KEY') | default('', true) }}"
+cd_ldap_override_shell_enabled: "{{ lookup('env', 'CD_LDAP_OVERRIDE_SHELL_ENABLED') | default(false, true) | bool }}"
+
 # Storage
 # -----------------------------------------------------------------------------
 cd_existing_claimname: "{{ lookup('env', 'CD_EXISTING_CLAIMNAME') | default('', true) }}"
 storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default('', true) }}"
 storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default('', true) }}"
+storage_class_mode: "{{ lookup('env', 'STORAGE_CLASS_MODE') | default('ReadWriteMany', true) }}" # PVC access mode: ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod
 cd_storage_capacity: "{{ lookup('env', 'CD_STORAGE_CAPACITY') | default('1Gi', true) }}"
 cd_use_dynamic_provisioning: true
 
@@ -59,6 +78,7 @@ cd_deploy_sum_enabled: 1 # sumEnabled value could either 0 or 1 to disable/enabl
 cd_deploy_registry_secret: ibm-entitlement-key
 cd_deploy_secret: cd-secret
 cd_deploy_cert_secret: cd-certificate-secret
+cd_deploy_values_secret: cd-helm-values # Secret where the helm values file is saved
 
 # Helm Variables
 # -----------------------------------------------------------------------------

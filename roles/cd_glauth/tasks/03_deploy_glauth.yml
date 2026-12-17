@@ -1,0 +1,104 @@
+---
+# Apply Deployment
+# -----------------------------------------------------------------------------
+- name: Apply Deployment GLAuth
+  kubernetes.core.k8s:
+    state: present
+    wait: true
+    wait_timeout: 300
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: glauth
+        namespace: "{{ glauth_namespace }}"
+        labels:
+          app: glauth
+          app.kubernetes.io/name: glauth
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app: glauth
+        template:
+          metadata:
+            labels:
+              app: glauth
+            annotations:
+              # Restart the pod when users, groups or passwords change
+              checksum/config: "{{ lookup('ansible.builtin.template', 'glauth.cfg.j2') | hash('sha256') }}"
+          spec:
+            serviceAccountName: glauth-sa
+            containers:
+              - name: glauth
+                image: "{{ glauth_image }}"
+                ports:
+                  - name: ldap-port
+                    containerPort: 3893
+                    protocol: TCP
+                volumeMounts:
+                  - name: glauth-config
+                    mountPath: /app/config
+                    readOnly: true
+                readinessProbe:
+                  tcpSocket:
+                    port: ldap-port
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                livenessProbe:
+                  tcpSocket:
+                    port: ldap-port
+                  initialDelaySeconds: 10
+                  periodSeconds: 20
+                resources:
+                  requests:
+                    cpu: 50m
+                    memory: 64Mi
+                  limits:
+                    cpu: 500m
+                    memory: 256Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  runAsNonRoot: true
+                  capabilities:
+                    drop:
+                      - ALL
+                  seccompProfile:
+                    type: RuntimeDefault
+            volumes:
+              - name: glauth-config
+                secret:
+                  secretName: glauth-config
+
+# Create Service
+# -----------------------------------------------------------------------------
+- name: Apply Service
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: glauth-svc
+        namespace: "{{ glauth_namespace }}"
+        labels:
+          app: glauth
+      spec:
+        selector:
+          app: glauth
+        ports:
+          - name: ldap-port
+            protocol: TCP
+            port: 389
+            targetPort: ldap-port
+        type: "{{ glauth_service_type }}"
+
+- name: "GLAuth Summary:"
+  ansible.builtin.debug:
+    msg:
+      - "GLAuth ................................... Ready!"
+      - "LDAP URL (in the cluster) ................ ldap://glauth-svc.{{ glauth_namespace }}.svc.cluster.local:389"
+      - "Base DN .................................. {{ glauth_base_dn }}"
+      - "Bind DN .................................. cn=ldapbind01,ou=svcaccts,ou=users,{{ glauth_base_dn }}"
+      - "Bind password ............................ {{ glauth_bind_password }} (Secret glauth-bind-credentials)"
+      - "Connect:Direct ldap values ............... host=glauth-svc.{{ glauth_namespace }}.svc.cluster.local port=389 domain={{ glauth_base_dn }} tls=false"

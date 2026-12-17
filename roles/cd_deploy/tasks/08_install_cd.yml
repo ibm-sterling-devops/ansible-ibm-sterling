@@ -10,6 +10,22 @@
     dest: "{{ my_valuesfile }}"
     mode: "0640"
 
+- name: Save the helm values file as Secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ cd_deploy_values_secret }}"
+        namespace: "{{ cd_namespace }}"
+        labels:
+          app.kubernetes.io/name: ibm-connect-direct
+      type: Opaque
+      stringData:
+        values.yml: "{{ lookup('ansible.builtin.file', my_valuesfile) }}"
+  no_log: true
+
 - name: Helm Install command
   ansible.builtin.debug:
     msg:
@@ -49,4 +65,5 @@
       - "Connect:Direct namespace ............................ {{ cd_namespace }}"
       - "Pod name ............................................ {{ cd_pod_name | default('') }}"
       - "For username and password check secret .............. {{ cd_deploy_secret }}'"
+      - "Helm values saved in Secret ......................... {{ cd_deploy_values_secret }}"
       - "helm install --wait --timeout 10m0s -f {{ my_valuesfile }} -n {{ cd_namespace }} s0 {{ my_helmfile }}"

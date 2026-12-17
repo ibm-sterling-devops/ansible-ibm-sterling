@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Connect:Direct on OpenShift using Ansible Scripts
 
-Playbook will run by default the version `6.4.0.5-iFix019-2026-05-22` of Connect:Direct (variable `CD_VERSION`, role `cd_deploy`), but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.5.0.0-iFix005-2026-11-26` of Connect:Direct (variable `CD_VERSION`, role `cd_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Connect:Direct            | OpenShift           | Kubernetes          | helm-chart | 
 |---------------------------|---------------------|---------------------|------------|
@@ -116,7 +116,7 @@ Environment variables for this role:
 | ENTITLED_REGISTRY_KEY         | -                     | Yes      | Entitlement registry key                         |
 | CD_NAMESPACE                  | sterling-cdnode01-dev | No       | Namespace for C:D application                    |
 | CD_NODENAME                   | CDNODE01              | No       | Specify the nodename of C:D                      |
-| CD_VERSION                    | 6.4.0.5-iFix019-2026-05-22| No       | Version of C:D container to deploy               |
+| CD_VERSION                    | 6.5.0.0-iFix005-2026-11-26| No       | Version of C:D container to deploy               |
 | CD_ADMINPASSWORD              | passw0rd              | No       | Password for C:D Admin                           |
 | CD_APPUSER_PWD                | passw0rd              | No       | Password for C:D User                            |
 | CD_LOCALCERTPASSPHRASE        | changeit              | No       | Passphrase for local certificate                 |

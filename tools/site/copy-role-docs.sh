@@ -11,6 +11,7 @@ function copyDoc() {
 }
 
 copyDoc cd_deploy
+copyDoc cd_glauth
 copyDoc cdws_deploy
 copyDoc cert_manager
 copyDoc cloudbeaver
