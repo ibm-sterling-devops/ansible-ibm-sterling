@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Connect:Direct WebService on OpenShift using Ansible Scripts
 
-Playbook will run the last version of Connect:Direct WebService, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.4.0.8_iFix00-2026-05-22` of Connect:Direct WebService (variable `CDWS_VERSION`, role `cdws_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | C:D WebService            | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|

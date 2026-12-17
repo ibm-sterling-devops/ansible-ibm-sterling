@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Secure Proxy on OpenShift using Ansible Scripts
 
-Playbook will run the last version of SEAS, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.2.1.2-iFix02-2026-05-25` of Sterling Secure Proxy (variable `SSP_VERSION`, role `ssp_deploy`, `ssp_cm_deploy`, `ssp_ps_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Sterling Secure Proxy     | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|

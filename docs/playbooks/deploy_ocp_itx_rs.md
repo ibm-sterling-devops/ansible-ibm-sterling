@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Transformation Extender on OpenShift using Ansible Scripts
 
-Playbook will run the last version of ITXA, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `10.1.2.0.20231130` of ITX RS (variable `ITX_RS_VERSION`, role `itx_rs_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | ITX RS                    | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|

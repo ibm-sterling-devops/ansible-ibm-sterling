@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Connect:Direct on OpenShift using Ansible Scripts
 
-Playbook will run the last version of Connect:Direct, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.4.0.5-iFix019-2026-05-22` of Connect:Direct (variable `CD_VERSION`, role `cd_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Connect:Direct            | OpenShift           | Kubernetes          | helm-chart | 
 |---------------------------|---------------------|---------------------|------------|

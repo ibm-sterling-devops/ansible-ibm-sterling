@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Partner Engagement Manager on RedHat OpenShift
 
-Playbook will run the last version of IBM Sterling Partner Engagement Manager, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.2.4.0.1_standard` of IBM Sterling Partner Engagement Manager (variable `PEM_VERSION`, role `pem_std_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Sterling PEM              | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|

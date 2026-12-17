@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Transformation Server on OpenShift using Ansible Scripts
 
-Playbook will run the last version of ITXA, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `10.0.1.10-x86_64` of ITXA (variable `ITXA_VERSION`, role `itxa_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | ITXA                      | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
@@ -69,7 +69,7 @@ Environment variables for this role:
 |-------------------------------|----------------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY         | N/A                  | Yes      | Entitlement registry key                         |
 | ITXA_INSTANCEID               | N/A                  | Yes      | Instance ID for ITXA application                 |
-| ITXA_VERSION                  | 10.0.1.9-x86_64      | No       | Version of ITXA application                      |
+| ITXA_VERSION                  | 10.0.1.10-x86_64     | No       | Version of ITXA application                      |
 | ITXA_ADMIN_PASSWORD           | passw0rd             | No       | Admin password for ITXA application              |
 | ITXA_TLS_KEYSTORE_PASSWORD    | changeit             | No       | TLS keystore password for ITXA application       |
 | ITXA_LICENSETYPE              | non-prod             | No       | License type for ITXA application (prod or non-prod) |

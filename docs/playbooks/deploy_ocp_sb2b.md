@@ -1,6 +1,6 @@
 # Deploy IBM Sterling B2B Integrator on OpenShift using Ansible Scripts
 
-Playbook will run the last version of Sterling B2Bi, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.2.2.0` of Sterling B2Bi (variable `SI_VERSION`, role `sb2bi_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Sterling B2Bi             | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|

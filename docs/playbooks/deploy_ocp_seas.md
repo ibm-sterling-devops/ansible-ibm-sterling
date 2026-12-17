@@ -1,6 +1,6 @@
 # Deploy IBM Sterling External Authentication Server on OpenShift using Ansible Scripts
 
-Playbook will run the last version of SEAS, but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.1.1.3-iFix01-2026-05-25` of SEAS (variable `SEAS_VERSION`, role `seas_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | SEAS                      | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
