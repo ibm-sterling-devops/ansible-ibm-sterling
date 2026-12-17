@@ -1630,7 +1630,7 @@
 
 
 <h1 id="deploy-ibm-sterling-transformation-server-on-openshift-using-ansible-scripts">Deploy IBM Sterling Transformation Server on OpenShift using Ansible Scripts<a class="headerlink" href="#deploy-ibm-sterling-transformation-server-on-openshift-using-ansible-scripts" title="Permanent link"></a></h1>
-<p>Playbook will run the last version of ITXA, but take care of Kubernetes/Openshift version is supported</p>
+<p>Playbook will run by default the version <code>10.0.1.10-x86_64</code> of ITXA (variable <code>ITXA_VERSION</code>, role <code>itxa_deploy</code>), but take care of Kubernetes/Openshift version is supported</p>
 <table>
 <thead>
 <tr>
@@ -1709,7 +1709,7 @@ export ANSIBLE_CONFIG=./ansible.cfg
 </tr>
 <tr>
 <td>ITXA_VERSION</td>
-<td>10.0.1.9-x86_64</td>
+<td>10.0.1.10-x86_64</td>
 <td>No</td>
 <td>Version of ITXA application</td>
 </tr>
