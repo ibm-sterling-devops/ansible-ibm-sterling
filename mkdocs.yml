@@ -17,6 +17,7 @@ nav:
           - "MS Windows": requirements-windows.md
   - "Deploy on RedHat OpenShift":
       - "Connect:Direct 6.x": playbooks/deploy_ocp_cd.md
+      - "Connect:Direct 6.x with GLAuth (LDAP)": playbooks/deploy_ocp_cd_glauth.md
       - "Connect:Direct WebServices": playbooks/deploy_ocp_cdws.md
       - "Sterling B2B Integrator": playbooks/deploy_ocp_sb2b.md
       - "Sterling Control Center Monitor/Director (CCM/CCD)": playbooks/deploy_ocp_scc.md
