@@ -1,0 +1,430 @@
+# Default values for IBM® Connect:Direct® for UNIX Helm Chart a.k.a IBM CDU Container Software.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates. To override the default values either change in this file or use
+# --set option provided by helm cli.
+
+# License acceptance: Set to true to indicate you have read and agree to the license agreements.
+# Refer: https://www.ibm.com/support/customer/csol/terms/licenses#license-search (L/N: L-QMLH-PF2VU5)
+# Valid values: true or false
+license: false
+
+# License edition: Specifies the license type for IBM Licensing and Metering Service.
+# Valid values: "prod" or "non-prod"
+# prod means Production
+# non-prod means Non-Production
+licenseType: "prod"
+
+# Environment settings: Configure timezone and additional environment variables for the container.
+env:
+  # Timezone: Sets the timezone inside the container (e.g., "UTC", "America/New_York").
+  timezone: "UTC"
+  # Extra environment variables: Array of additional env vars, e.g., for AWS credentials or debug mode.
+  extraEnvs: []
+  # - name: AWS_ACCESS_KEY_ID
+  #   value: "your-key"
+  # - name: DEBUG
+  #   value: "true"
+  
+# Extra labels: Additional labels to apply to all Kubernetes resources created by this chart.
+extraLabels: {}
+
+# Replica count: Number of pod replicas to run.
+replicaCount: 1
+
+# Image configuration: Details for the Docker image used by the deployment.
+image:
+  # Specify the repository name alongwith image name
+  repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
+  # Specify the tag name for the image in double quotes 
+  tag: "6.5.0.0-iFix000-2026-10-13"
+  # Specify the image pull secret for the service, if the image is in private registry 
+  # protected with password
+  imageSecrets: ""
+  # Enable true/false to pull image from Entitled Registry using below digest
+  digest:
+    enabled: false
+  # Specify respective pull policy to used to override default `IfNotPresent` policy 
+    value: "sha256:a5c1cd583687db8741deb337996e9a1e9b87aa0de2b520e69ce41165bf100868"
+  # Specify respective pull policy to used to override default `IfNotPresent` policy
+  pullPolicy: Always
+
+# Name override: Override the default name of the chart.
+nameOverride: ""
+
+# This parameter will check if upgrade is from container with cduser
+# to release having cdamdin user. If yes, then user has to refer this
+# link to understand the change and set this value to true. Setting to
+# true signifies that you have gone through the change and understand
+# its impact. Thus you have taken the desired action to update the user
+# from cduser to cdadmin if used outside the container in some kind of
+# script.
+# Refer to release notes for details on user changes.
+upgradeCompCheck: false
+
+
+# Architecture: Supported CPU architecture for the deployment.
+# Valid values: "amd64"
+arch: "amd64"
+
+# Connect:Direct arguments: Configuration values for the C:D application inside the container.
+cdArgs:
+  # Node name: Unique name for the C:D node.
+  nodeName: "cdnode"
+  # Certificate name: Name of the identity certificate for Secure+ configuration to be imported in keystore.
+  crtName: ""
+  # Local certificate label: Label for the identity certificate for Secure+ configuration to be imported in the keystore.
+  localCertLabel: "Client-API"
+  # Client port: Port for C:D client/API connections.
+  cport: 1363
+  # Server port: Port for C:D server connections.
+  sport: 1364
+  # Config directory: Directory name on the persistent volume for certificate files.
+  configDir: "CDFILES"
+  # SACL config: Enable/disable Strong Access Control List.
+  # Valid values: "y" or "n". Refer to IBM docs for details.
+  saclConfig: "n"
+  # User netmap ConfigMap: Name of a ConfigMap containing userfile and netmap entries.
+  # Create with: kubectl create configmap cd-userfiles --from-file=userfile.cfg --from-file=netmap.cfg -n <namespace>
+  userNetmapConfigmap: ""
+  # Trusted addresses: List of IP addresses allowed under Port Check Feature.
+  trustedAddr: []
+  # - 1.2.3.4
+  # - 5.6.7.8
+  # Security keys: Configuration for server and client security keys.
+  keys:
+    server: |
+      #
+      # Host      Algorithm Method Key
+      #
+      *           MRLN      SIMP   Cd4Unix/Cd4Unix
+    client: |
+      #
+      # Host      Algorithm Method Key
+      #
+      *           MRLN      SIMP   Cd4Unix/Cd4Unix
+
+# Standard Privilege Mode: Enable/disable privileged mode in the container.
+# Valid values: "y" or "n"
+spm:
+  enabled: "y"
+
+# Statistics logging: Enable/disable logging of statistics to stdout.
+# Valid values: "y" or "n"
+statLog:
+  stdout: "n"
+
+# Storage security context: Security settings for file system access.
+storageSecurity:
+  fsGroup: null  # Group ID for file system
+  supplementalGroups: [65534]  # Additional groups
+  runAsUser: null  # User ID to run as
+
+# Persistence: Settings for persistent storage.
+persistence:
+  # Enable/Disable to use persistent volumes. false is not supported. 
+  enabled: true
+  # Use dynamic provisioning: Use storage classes to create PVs dynamically.
+  useDynamicProvisioning: false
+
+# PVC details: Configuration for the main Persistent Volume Claim.
+pvClaim:
+  # Existing claim name: Name of an existing PVC to use (leave empty for auto-creation). 
+  # This setting is preferred over storageClassName setting to create new PVC. 
+  existingClaimName: ""
+  # Storage class name: Name of the storage class for dynamic provisioning.
+  storageClassName: ""
+  # Access mode: How the PVC can be accessed (e.g., ReadWriteOnce, ReadOnlyMany, ReadWriteMany).
+  accessMode: "ReadWriteMany"
+  # Selector: Labels to match for binding to a specific PV.
+  selector:
+    label: ""  # Label key
+    value: ""  # Label value
+  # Size: Storage size for the PVC.
+  size: 100Mi
+
+# The parameters extraVolumeMounts and extraVolume correspond to volumeMounts 
+# and volumes in the StatefulSet specification. Configure them accordingly.
+#
+# Extra volume mounts: List of additional volume mounts for the container.
+# Each item specifies how to mount a volume inside the container.
+extraVolumeMounts: []
+# - name: extra-config              # Must match a name in extraVolume
+#   mountPath: /opt/cdunix/config   # Path inside the container
+#   readOnly: true                  # Optional: true for read-only access
+# - name: extra-secret
+#   mountPath: /opt/cdunix/secret
+#   readOnly: true
+# - name: tmp-cache
+#   mountPath: /opt/cdunix/tmpCache
+# - name: extra-pvc
+#   mountPath: /opt/cdunix/pvc
+
+# Extra volumes: List of additional volumes for the pod.
+# Supports various volume types like emptyDir, configMap, persistentVolumeClaim, etc.
+extraVolume: []
+# - name: extra-config             # Unique name for the volume and must correspond to name in extraVolumeMounts
+#   configMap:
+#     name: my-configmap
+#     defaultMode: 420
+# - name: extra-secret
+#   secret:
+#     secretName: my-secret
+#     defaultMode: 420
+# - name: tmp-cache
+#   emptyDir: {}
+# - name: extra-pvc
+#   persistentVolumeClaim:
+#     claimName: my-existing-pvc
+
+# Extra PVCs: Create additional Persistent Volume Claims through the chart.
+# Each item in this list will create a new PVC resource in the cluster under same
+# same namespace where helm chart is being deployed. After creating the PVC, mount 
+# it using extraVolume with persistentVolumeClaim.claimName. This allows you to 
+# create multiple PVCs with different storage sizes and configurations.
+# Make sure to add the group permissions as supplemental group in the storage security
+# parameters. 
+extraPVCs: []
+# - name: extra-pvc
+#   storageClassName: ""
+#   accessModes:
+#     - ReadWriteOnce
+#   resources:
+#     requests:
+#       storage: 5Gi
+#   selector:
+#     matchLabels:
+#       app: ibm-connect-direct
+
+
+# Service: Configuration for the Kubernetes service exposing the application.
+service:
+  # Type: Type of service (e.g., LoadBalancer, ClusterIP).
+  type: "LoadBalancer"
+  # Client/API port: Port configuration for the API.
+  apiport:
+    name: "api"
+    port: 1363  # Port number
+    protocol: "TCP"  # Protocol
+  # File-Transfer/Server port: Port configuration for file transfer.
+  ftport:
+    name: "ft"
+    port: 1364  # Port number
+    protocol: "TCP"  # Protocol
+  # List of IP addresses at which the service is available
+  # Ref: https://kubernetes.io/docs/user-guide/services/#external-ips
+  externalIP: []
+  # - 1.2.3.4
+  # Load balancer IP: Specific IP for the load balancer.
+  loadBalancerIP: ""
+  # Load balancer source ranges: CIDR ranges allowed to access the load balancer.
+  # More Info at https://kubernetes.io/docs/tasks/access-application-cluster/configure-cloud-provider-firewall/#restrict-access-for-loadbalancer-service
+  loadBalancerSourceRanges: []
+  # - 10.10.10.0/24
+  # Annotations: Additional annotations for the service.
+  annotations: {}
+  # External traffic policy: Policy for external traffic (Cluster or Local).
+  externalTrafficPolicy: ""
+  # Session affinity: How to handle session stickiness (None or ClientIP).
+  sessionAffinity: "ClientIP"
+
+# Ingress network policy: Restricts incoming traffic to the pods.
+networkPolicyIngress:
+  # Enable/Disable to create an ingress network policy.
+  enabled: true
+  # From: Rules for allowed sources (e.g., IP blocks, pod selectors).
+  from: []
+  # - ipBlock:
+  #     cidr: 192.168.1.0/24
+  #     except:
+  #     - <IP Address>/<block size>
+  # - podSelector:
+  #     matchLabels:
+  #       app.kubernetes.io/name: "connectdirect"
+
+# Egress network policy: Restricts outgoing traffic from the pods.
+networkPolicyEgress:
+  # Enable/Disable to create an egress network policy.
+  enabled: true
+  # Accept network policy change: Allow changes to the policy.
+  acceptNetPolChange: false
+  # To: Rules for allowed destinations (e.g., namespaces, pods, IPs).
+  to: []
+  # - namespaceSelector:
+  #     matchLabels:
+  #       name: allowed-namespace
+  # - ipBlock:
+  #     cidr: 10.0.0.0/8
+  # - podSelector:
+  #     matchLabels:
+  #       app.kubernetes.io/name: "connectdirect"
+  # - podSelector:
+  #     matchLabels:
+  #       role: server
+
+  # Ports: Allowed ports for egress traffic from any IP/Host/DNS.
+  ports: []
+  # To allow Object Store connections over 443 port.
+  # - protocol: TCP
+  #   port: 443
+
+# Secret: Configuration for Kubernetes secrets used by the application.
+secret:
+  # Secret name: Name of the secret for C:D passwords.
+  secretName: ""
+  # Certificate secret name: Name of the secret for certificates and LDAP (if any).
+  certSecretName: ""
+
+# Service account: Settings for the Kubernetes service account.
+serviceAccount:
+  # Create: Whether to create a new service account or use an existing one.
+  create: true
+  # Name: Name of the service account.
+  name: ""
+  # Annotations: Annotations for the service account (e.g., for cloud IAM).
+  annotations: {}
+
+# Resources: CPU and memory requests and limits for the pods.
+resources:
+  limits:
+    cpu: 1500m  # Max CPU
+    memory: 3000Mi  # Max memory
+    ephemeral-storage: "5Gi"  # Max ephemeral storage
+  requests:
+    cpu: 500m  # Min CPU
+    memory: 2000Mi  # Min memory
+    ephemeral-storage: "3Gi"  # Min ephemeral storage
+
+# Dashboard: Enable creation of a monitoring dashboard.
+dashboard:
+  enabled: false
+
+# Affinity: Rules for pod scheduling based on node or pod affinity/anti-affinity.
+affinity:
+  # Node affinity: Prefer or require scheduling on specific nodes.
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution: {}
+    #   nodeSelectorTerms:
+    #   - matchExpressions:
+    #     - key: kubernetes.io/e2e-az-name
+    #       operator: In
+    #       values:
+    #       - e2e-az1
+    #       - e2e-az2
+    # The matchExpression for key 'kubernetes.io/arch' is automatically added based on
+    # architecture preference specified in 'arch'
+
+    preferredDuringSchedulingIgnoredDuringExecution: []
+  # Pod affinity: Schedule pods near other pods.
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution: []
+    preferredDuringSchedulingIgnoredDuringExecution: []
+  # Pod anti-affinity: Avoid scheduling pods near other pods.
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution: []
+    preferredDuringSchedulingIgnoredDuringExecution: []
+
+# Tolerations: Allow pods to be scheduled on nodes with matching taints.
+tolerations: []
+# - key: "cd-taints"
+#  operator: "Equal"
+#  value: "node"
+#  effect: "NoSchedule"
+
+# Topology spread constraints: Ensure even distribution of pods across nodes/zones.
+topologySpreadConstraints: []
+# - maxSkew: 1
+#   topologyKey: kubernetes.io/hostname
+#   whenUnsatisfiable: ScheduleAnyway
+#   labelSelector:
+#     matchLabels:
+#       app.kubernetes.io/name: ibm-connect-direct
+
+# Probes: Health checks for pod startup, liveness, and readiness.
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  timeoutSeconds: 5
+  periodSeconds: 5
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 10
+  timeoutSeconds: 5
+  periodSeconds: 10
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  timeoutSeconds: 5
+  periodSeconds: 10
+
+# Route: Enable creation of an OpenShift route.
+route:
+  enabled: false
+
+# LDAP: Configuration for LDAP authentication.
+ldap:
+  # Enable/Disable LDAP support in container which in only available when container
+  # under provided custom SCC or basline PSS.
+  enabled: false
+  # Host: LDAP server hostname.
+  host: ""
+  # Port: LDAP server port.
+  port: 
+  # Domain: LDAP domain.
+  domain: ""
+  # TLS: Use LDAPS (true) or LDAP (false).
+  tls: false
+  # Start TLS: Enable start TLS.
+  startTls: false
+  # CA cert: Name of CA certificate file for TLS.
+  caCert: ""
+  # TLS req cert: Certificate requirement level (never, allow, try, demand, hard).
+  tlsReqcert: "never"
+  # Default bind DN: Default bind distinguished name.
+  defaultBindDn: ""
+  # Default auth token type: Type of auth token.
+  defaultAuthtokType: ""
+  # Default auth token: Auth token value.
+  defaultAuthtok: ""
+  # Client validation: Enable client-side TLS validation.
+  clientValidation: false
+  # Client cert: Client certificate file name.
+  clientCert: ""
+  # Client key: Client key file name.
+  clientKey: ""
+  # Override shell: Override shell to Bash.
+  override_shell_enabled: false
+
+# CDFA: Integrated File Agent configuration.
+cdfa:
+  # Set its value to "y" to enable file agent service in container
+  fileAgentEnable: "y"
+
+# HPA: Horizontal Pod Autoscaler configuration.
+hpa:
+  # Enable/Disable HPA.
+  enabled: true
+  # Min replicas: Minimum number of replicas.
+  minReplicas: 1
+  # Max replicas: Maximum number of replicas.
+  maxReplicas: 5
+  # Average CPU utilization: Target CPU usage percentage.
+  averageCpuUtilization: 60
+  # Average memory utilization: Target memory usage percentage.
+  averageMemoryUtilization: 60
+  # Stabilization window: Time to wait before scaling down. 
+  stabilizationWindowSeconds: 180
+  # Period seconds: Interval for metrics collection.
+  periodSeconds: 15
+
+# Pod-Distribution-Budget Configuration, Specify either minAvailable or maxUnavailable, but not both. 
+# minAvailable defines the minimum number of pods that must remain running, while maxUnavailable
+# defines the maximum number of pods that can be disrupted during upgrades or maintenance.
+# For single-replica workloads, setting minAvailable: 1 may prevent pod eviction during upgrades,
+# node drains, or maintenance operations.
+pdb:
+  enabled: false
+  minAvailable: null
+  maxUnavailable: null
+  
+# This flag is used for time allowed for the pod to shut down gracefully before forced termination
+terminationGracePeriodSeconds: 30

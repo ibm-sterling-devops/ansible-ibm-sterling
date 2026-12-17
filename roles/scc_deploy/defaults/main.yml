@@ -74,19 +74,28 @@ db2_id: mydb2
 # Compatibility Matrix
 # -----------------------------------------------------------------------------
 compatibility_matrix:
+  6.4.3.0.iFix03_2026-12-11:  # image tag is commented out in chart 4.3.3 values.yaml
+    helm_version: "4.3.3"
+    image_tag: "6.4.3.0.iFix03_2026-12-11"
+    copy_dbdriver_tag: "2024"
+    kube_version: '>=1.32.0'
+  6.4.3.0.iFix02_2026-11-19:
+    helm_version: "4.3.2"
+    image_tag: "6.4.3.0.iFix02_2026-11-19"
+    copy_dbdriver_tag: "2024"
+    kube_version: '>=1.32.0'
+  6.4.2.0.iFix11_2026-12-11:
+    helm_version: "4.2.14"
+    image_tag: "6.4.2.0.iFix11_2026-12-11"
+    copy_dbdriver_tag: "2024"
+  6.4.2.0.iFix10_2026-11-19:
+    helm_version: "4.2.13"
+    image_tag: "6.4.2.0.iFix10_2026-11-19"
+    copy_dbdriver_tag: "2024"
   6.4.2.0_2025-11-18:
     helm_version: "4.2.0"
     image_tag: "6.4.2.0_2025-11-18"
     copy_dbdriver_tag: "2024"
-  6.4.1.0_2025-07-07:
-    helm_version: "4.1.0"
-    image_tag: "6.4.1.0_2025-07-07"
-    copy_dbdriver_tag: "2024"
-  6.4.0.0.iFix01_2025-05-19:
-    helm_version: "4.0.9"
-    image_tag: "6.4.0.0.iFix01_2025-05-19"
-    copy_dbdriver_tag: "2024"
-    kube_version: '>=1.27.0'
 
 # Storage Class Matrix - definition by Cloud Provider
 # -----------------------------------------------------------------------------

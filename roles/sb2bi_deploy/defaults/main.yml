@@ -97,6 +97,106 @@ si_helm:
 # Sterling B2Bi Compatibility Matrix
 # -----------------------------------------------------------------------------
 compatibility_matrix:
+  6.2.2.2_1:
+    helm_version: "3.2.5"
+    ocp_min_version: "4.21"
+    k8s_min_version: "1.34"
+    k8s_max_version: "1.37"
+    image_tag: "6.2.2.2_1"
+    customizationInit:
+      image:
+        tag: "6.2.2.2_1"
+    integrations:
+      seasIntegration:
+        seasVersion: "1.0"
+      itxIntegration:
+        image:
+          tag: "11.0.3.0.20260625"
+      itxaIntegration:
+        image:
+          tag: "10.0.2.2_1-x86_64-20260904"
+        resourcesInit:
+          image:
+            tag: "10.0.2.2_1-x86_64-20260904"
+    test:
+      image:
+        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
+        tag: "1.0.0.3"
+  6.2.2.2:
+    helm_version: "3.2.4"
+    ocp_min_version: "4.21"
+    k8s_min_version: "1.34"
+    k8s_max_version: "1.37"
+    image_tag: "6.2.2.2"
+    customizationInit:
+      image:
+        tag: "6.2.2.2"
+    integrations:
+      seasIntegration:
+        seasVersion: "1.0"
+      itxIntegration:
+        image:
+          tag: "11.0.3.0.20260625"
+      itxaIntegration:
+        image:
+          tag: "10.0.2.2_1-x86_64-20260904"
+        resourcesInit:
+          image:
+            tag: "10.0.2.2_1-x86_64-20260904"
+    test:
+      image:
+        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
+        tag: "1.0.0.2"
+  6.2.2.1_1:
+    helm_version: "3.2.3"
+    ocp_min_version: "4.20"
+    k8s_min_version: "1.33"
+    k8s_max_version: "1.36"
+    image_tag: "6.2.2.1_1"
+    customizationInit:
+      image:
+        tag: "6.2.2.1_1"
+    integrations:
+      seasIntegration:
+        seasVersion: "1.0"
+      itxIntegration:
+        image:
+          tag: "11.0.2.0.20250829"
+      itxaIntegration:
+        image:
+          tag: "10.0.2.1-x86_64-20251205"
+        resourcesInit:
+          image:
+            tag: "10.0.2.1-x86_64-20251205"
+    test:
+      image:
+        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
+        tag: "1.0.0.0"
+  6.2.2.1:
+    helm_version: "3.2.2"
+    ocp_min_version: "4.20"
+    k8s_min_version: "1.33"
+    k8s_max_version: "1.36"
+    image_tag: "6.2.2.1"
+    customizationInit:
+      image:
+        tag: "6.2.2.1"
+    integrations:
+      seasIntegration:
+        seasVersion: "1.0"
+      itxIntegration:
+        image:
+          tag: "11.0.2.0.20250829"
+      itxaIntegration:
+        image:
+          tag: "10.0.2.1-x86_64-20251205"
+        resourcesInit:
+          image:
+            tag: "10.0.2.1-x86_64-20251205"
+    test:
+      image:
+        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
+        tag: "1.0.0.0"
   6.2.2.0:
     helm_version: "3.2.0"
     ocp_min_version: "4.16"
@@ -121,186 +221,7 @@ compatibility_matrix:
     test:
       image:
         tag: '1.1.69'
-  6.2.1.1:
-    helm_version: "3.1.1"
-    ocp_min_version: "4.16"
-    k8s_min_version: "1.30"
-    k8s_max_version: "1.33"
-    image_tag: "6.2.1.1"
-    customizationInit:
-      image:
-        tag: "6.2.1.1"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:       # Integration with ITX is not supported in SI 6210 release
-        image:
-          tag: "11.0.1.1.20250425"
-      itxaIntegration:      # Integration with ITXA Certified Container edition is supported only for release version 10.0.1.9 onwards
-        image:              # Integration with ITXA Certified Container edition is not supported in SI 6210 release
-          tag: "10.0.1.10-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.10-x86_64"
-    test:
-      image:
-        tag: '1.1.68'
-  6.2.1.0:
-    helm_version: "3.1.0"
-    ocp_min_version: "4.14"
-    k8s_min_version: "1.27"
-    k8s_max_version: "1.30"
-    image_tag: "6.2.1.0"
-    customizationInit:
-      image:
-        tag: "6.2.1.0"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:       # Integration with ITX is not supported in SI 6210 release
-        image:
-          tag: "10.1.2.1.2024112"
-      itxaIntegration:      # Integration with ITXA Certified Container edition is supported only for release version 10.0.1.9 onwards
-        image:              # Integration with ITXA Certified Container edition is not supported in SI 6210 release
-          tag: "10.0.1.10-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.10-x86_64"
-    test:
-      image:
-        tag: '1.1.68'
-  6.2.0.4:
-    helm_version: "3.0.6"
-    ocp_min_version: "4.14"
-    k8s_min_version: "1.27"
-    k8s_max_version: "1.30"
-    image_tag: "6.2.0.4"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:
-        image:
-          tag: "10.1.2.1.2024112"
-      itxaIntegration:
-        image:
-          tag: "10.0.1.10-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.10-x86_64"
-    test:
-      image:
-        tag: '1.1.67'
-    documentService:
-      image:
-        tag: 1.0.0.4
-  6.2.0.3:
-    helm_version: "3.0.5"
-    ocp_min_version: "4.14"
-    k8s_min_version: "1.27"
-    k8s_max_version: "1.30"
-    image_tag: "6.2.0.3"
-    global:
-      image:
-        tag: "6.2.0.3"
-    resourcesInit:
-      image:
-        tag: "6.2.0.3"
-    dataSetup:
-      image:
-        tag: "6.2.0.3"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:
-        image:
-          tag: "10.1.2.0.20231130"
-      itxaIntegration:
-        image:
-          tag: "10.0.1.9-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.9-x86_64"
-    test:
-      image:
-        tag: '1.1.66'
-    purge:
-      image:
-        tag: "6.2.0.3"
-    documentService:
-      image:
-        tag: 1.0.0.3
-  6.2.0.2:
-    helm_version: "3.0.4"
-    ocp_min_version: "4.14"
-    k8s_min_version: "1.27"
-    k8s_max_version: "1.29"
-    image_tag: "6.2.0.2"
-    global:
-      image:
-        tag: "6.2.0.2"
-    resourcesInit:
-      image:
-        tag: "6.2.0.2"
-    dataSetup:
-      image:
-        tag: "6.2.0.2"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:
-        image:
-          tag: "10.1.2.0.20231130"
-      itxaIntegration:
-        image:
-          tag: "10.0.1.9-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.9-x86_64"
-    test:
-      image:
-        tag: '1.1.65'
-    purge:
-      image:
-        tag: "6.2.0.2"
-    documentService:
-      image:
-        tag: 1.0.0.2
-  6.2.0.1:
-    helm_version: "3.0.1"
-    ocp_min_version: "4.13"
-    k8s_min_version: "1.26"
-    k8s_max_version: "1.28"
-    image_tag: "6.2.0.1"
-    global:
-      image:
-        tag: "6.2.0.1"
-    resourcesInit:
-      image:
-        tag: "6.2.0.1"
-    dataSetup:
-      image:
-        tag: "6.2.0.1"
-    integrations:
-      seasIntegration:
-        seasVersion: "1.0"
-      itxIntegration:
-        image:
-          tag: "10.1.2.0.20231130"
-      itxaIntegration:
-        image:
-          tag: "10.0.1.8-x86_64"
-        resourcesInit:
-          image:
-            tag: "10.0.1.8-x86_64"
-    test:
-      image:
-        tag: '1.1.65'
-    purge:
-      image:
-        tag: "6.2.0.1"
-    documentService:
-      image:
-        tag: 1.0.0.1
+
 
 
 # Storage Class Matrix - definition by Cloud Provider

@@ -31,14 +31,14 @@ image:
   # Specify the repository name alongwith image name
   repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
   # Specify the tag name for the image in double quotes 
-  tag: "6.4.0.4-iFix011-2026-01-13"
+  tag: "6.4.0.6-iFix031-2026-11-26"
   # Specify the image pull secret for the service, if the image is in private registry 
   # protected with password
   imageSecrets: ""
   # Enable true/false to pull image from Entitled Registry using below digest
   digest:
     enabled: false
-    value: "sha256:20fb6293039de264c21f1e97b2ff60351e747014c9f2d90ce890a46d8f70ecfc"
+    value: "sha256:2025cbeae2add90b3aff8bd9369923841d067b886b7dd35f8085179404ae8fc5"
   # Specify respective pull policy to used to override default `IfNotPresent` policy 
   pullPolicy: Always
 
@@ -128,7 +128,7 @@ storageSecurity:
   fsGroup: 45678
   supplementalGroups: [65534]
   runAsUser: 45678
-  runAsGroup: 45678
+  runAsGroup: 0
 
 # persistence section specifies persistence settings which apply to the whole chart
 persistence:
@@ -143,7 +143,7 @@ pvClaim:
   existingClaimName: ""
   # Specify this to use any Storage Class for PVC
   storageClassName: ""
-  accessMode: "ReadWriteOnce"
+  accessMode: "ReadWriteMany"
   selector:
     # Specify this to use selector label name for PV-PVC bind
     label: ""
@@ -307,14 +307,17 @@ startupProbe:
   initialDelaySeconds: 0
   timeoutSeconds: 5
   periodSeconds: 5
-livenessProbe:
-  initialDelaySeconds: 10
-  timeoutSeconds: 5
-  periodSeconds: 10
+  failureThreshold: 25
 readinessProbe:
   initialDelaySeconds: 5
   timeoutSeconds: 5
   periodSeconds: 10
+  failureThreshold: 5
+livenessProbe:
+  initialDelaySeconds: 10
+  timeoutSeconds: 5
+  periodSeconds: 30
+  failureThreshold: 3
 
 # Set this field to create route in OpenShift cluster
 route:
@@ -378,3 +381,20 @@ pdb:
 
 # This flag is used for time allowed for the pod to shut down gracefully before forced termination
 terminationGracePeriodSeconds: 30
+
+metering:
+#========================================================================
+# By default, all containers inside the pod are included in licensing calculations.
+# Use this list to exclude specific or sidecar containers.
+# CRITICAL RULES:
+# 1. Do NOT include the exclamation mark (!); the system adds it automatically.
+# 2. You can use regex patterns (e.g., ".*-sidecar" matches "app-sidecar").
+# 3. Leave this list empty [] if you do not want to exclude any containers.
+#
+# Example configuration:
+# excludedContainers:
+#   - ".*-sidecar"
+#   - ".*-proxy"
+#   - "istio-proxy"
+#=========================================================================
+  excludedContainers: []

@@ -13,7 +13,6 @@
 - name: Debug Helm installation parameters
   ansible.builtin.debug:
     msg:
-      - "Image Repository ................. {{ compatibility_matrix[cdws_version].image_repository }}"
       - "Image Tag        ................. {{ compatibility_matrix[cdws_version].image_tag }}"
       - "Helm chart file .................. {{ cdws_helm_chart_file }}"
       - "Values file ...................... {{ my_valuesfile }}"

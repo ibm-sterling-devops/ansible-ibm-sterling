@@ -8,7 +8,7 @@ replicaCount: {{ cdws_replica_count }}
 # Specify the respective Docker Image details for CDWS
 image:
   # Specify the repository name alongwith image name
-  repository: "{{ compatibility_matrix[cdws_version].image_repository }}"
+  repository: "cp.icr.io/cp/ibm-cdws/cdws"
   # Specify respective pull policy to be used to override default `IfNotPresent` policy
   pullPolicy: Always
   # Specify the image pull secret for the service, if the image is in private registry 

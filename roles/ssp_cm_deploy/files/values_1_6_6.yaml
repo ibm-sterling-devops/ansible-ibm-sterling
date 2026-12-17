@@ -4,7 +4,7 @@
 # --set option provided by helm cli.
 
 # Change license to true to indicate that you have read and agree to license agreements
-# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-SLRC-WFGR28)
+# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-MQZE-7HK9KN)
 license: false
 
 # Specify the license edition as per license agreement. Valid value is prod or non-prod for Production and 
@@ -24,13 +24,13 @@ image:
   # Specify the repository name along with image name
   repository: "cp.icr.io/cp/ibm-ssp-cm/ssp-cm-docker-image"
   # Specify the tag name for the image  
-  tag: "6.2.0.1.02"
+  tag: "6.2.1.2-iFix02-2026-05-25"
   # Specify the image pull secret for the service, if the image is in private registry 
   imageSecrets: ""
   # Enable true/false to use image digest
   digest:
     enabled: true
-    value: sha256:3ff3474d36a43e42f4fdea5047cf825ddd7c84e3109066fd3742aabf6e71e5bf
+    value: "sha256:04b0d5bfc3303eed246a21c4111ef3a27cff965fa728565918605d2ae99602be"
   # Specify respective pull policy to used to override default `IfNotPresent` policy  
   pullPolicy: IfNotPresent
 
@@ -84,7 +84,7 @@ storageSecurity:
   # fsGroup -  Used for controlling access to block storage such as Ceph RBD, iSCSI, and some Cloud storage.
   fsGroup: 65534
   # supplementalGroups - supplemental Groups IDs are used for controlling access to shared storage like NFS and GlusterFS
-  # Replace supplementalGroup Id with NFS User's groupId if the root squash is enabled on NFS server otherwise volume access will fail.
+  # Replace supplementalGroup Id with NFS User's groupId if the root squash is enabled on NFS server otherwise volume access will fail
   supplementalGroups:
   - 65534
   # rootSquashCheck flag has been created for the new deployment to indicate whether the user has reviewed the rootSquash requirements.
@@ -98,14 +98,14 @@ storageSecurity:
     enabled: false
     # It should correspond to either the fsGroup or supplementalGroup ID 
     runAsUser: 65534
-  
+
 # Specify these fields for Services
 service:
   # Specify this to set service type.
   type: "LoadBalancer"
   # Specify this to set load balancer IP. It's added for cloud environment.
   loadBalancerIP: "" 
-
+  # Specify this to set external IP to access application outside the cluster.
   externalIP: ""
   # Specify this to set annotations 
   annotations: {}
@@ -375,5 +375,11 @@ DeleteBackup:
   enabled: false
   # The number of backup files to retain
   count: 3
-  
-  
+
+# Specify these fields for statefulSet
+statefulSet:
+  # Specify the statefulSet/Pod annotations
+  annotations: {}
+  #  sidecar.istio.io/inject: "false"
+  #  prometheus.io/scrape: "true"
+   

@@ -68,26 +68,21 @@ cd_helm_release: "{{ lookup('env', 'CDWS_HELM_RELEASE') | default('s0', true) }}
 
 # https://github.com/IBM/charts/tree/master/repo/ibm-helm
 compatibility_matrix:
+  6.5.0.0-iFix005-2026-11-26:
+    helm_version: "1.5.1"
+    image_tag: "6.5.0.0-iFix005-2026-11-26"
+  6.5.0.0-iFix000-2026-10-13:
+    helm_version: "1.5.0"
+    image_tag: "6.5.0.0-iFix000-2026-10-13"
+  6.4.0.6-iFix031-2026-11-26:
+    helm_version: "1.4.28"
+    image_tag: "6.4.0.6-iFix031-2026-11-26"
+  6.4.0.6-iFix026-2026-10-23:
+    helm_version: "1.4.27"
+    image_tag: "6.4.0.6-iFix026-2026-10-23"
   6.4.0.5-iFix019-2026-05-22:
     helm_version: "1.4.19"
-    image_repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
     image_tag: "6.4.0.5-iFix019-2026-05-22"
-  6.4.0.5-iFix012-2026-04-21:
-    helm_version: "1.4.18"
-    image_repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
-    image_tag: "6.4.0.5-iFix012-2026-04-21"
-  6.4.0.4-iFix011-2026-01-13:
-    helm_version: "1.4.15"
-    image_repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
-    image_tag: "6.4.0.4-iFix011-2026-01-13"
-  6.4.0.4-iFix003-2025-12-11:
-    helm_version: "1.4.14"
-    image_repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
-    image_tag: "6.4.0.4-iFix003-2025-12-11"
-  6.4.0.3-iFix011-2025-11-03:
-    helm_version: "1.4.12"
-    image_repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
-    image_tag: "6.4.0.3-iFix011-2025-11-03"
 
 
 # Storage Class Matrix

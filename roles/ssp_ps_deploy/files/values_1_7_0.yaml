@@ -4,7 +4,7 @@
 # --set option provided by helm cli.
 
 # Change license to true to indicate that you have read and agree to license agreements
-# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-SLRC-WFGR28)
+# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-PMFV-WJ8UVB)
 license: false
 
 # Specify the license edition as per license agreement. Valid value is prod or non-prod for Production and 
@@ -19,13 +19,13 @@ image:
   # Specify the repository name along with image name
   repository: "cp.icr.io/cp/ibm-ssp-ps/ssp-ps-docker-image"
   # Specify the tag name for the image  
-  tag: "6.2.0.1.02"
+  tag: "6.2.2.0-iFix00-2026-09-10"
   # Specify the image pull secret for the service, if the image is in private registry 
   imageSecrets: ""
   # Enable true/false to use image digest
   digest:
     enabled: true
-    value: sha256:12741a6e51e6b8882e7d1916d044c6ab9087c046b8a6f4430cbc2b7ef6258555
+    value: "sha256:cc196b7fad7f0dcd1fe07bf58bf23f38c17727a09b93a300affefa7bc6b9c820"
   # Specify respective pull policy to used to override default `IfNotPresent` policy  
   pullPolicy: IfNotPresent
 
@@ -247,5 +247,10 @@ networkPolicy:
     #- protocol: TCP
      # port: 63366
    
-      
+# Specify these fields for statefulSet
+statefulSet:
+  # Specify the statefulSet/Pod annotations
+  annotations: {}
+  #  sidecar.istio.io/inject: "false"
+  #  prometheus.io/scrape: "true"      
 

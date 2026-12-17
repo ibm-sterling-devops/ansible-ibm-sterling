@@ -4,7 +4,7 @@
 # --set option provided by helm cli.
 
 # Change license to true to indicate that you have read and agree to license agreements
-# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-SLRC-WFGR28)
+# Refer: http://www-03.ibm.com/software/sla/sladb.nsf (L/N: L-MQZE-7HK9KN)
 license: false
 
 # Specify the license edition as per license agreement. Valid value is prod or non-prod for Production and 
@@ -21,13 +21,13 @@ image:
   # Specify the repository name along with image name
   repository: "cp.icr.io/cp/ibm-ssp-engine/ssp-engine-docker-image"
   # Specify the tag name for the image  
-  tag: "6.2.0.1.02"
+  tag: "6.2.1.3-iFix00-2026-09-02"
   # Specify the image pull secret for the service, if the image is in private registry 
   imageSecrets: ""
   # Enable true/false to use image digest
   digest:
     enabled: true
-    value: sha256:def3d0529374c2d3dae11ac66aad666ad07de29efa05fc246c03b8e3ca8ede79
+    value: "sha256:e2251acf66f45efbe92040ee31bc734b1bb74f65afe5cb1e3b1a805ca121f53a"
   # Specify respective pull policy to used to override default `IfNotPresent` policy  
   pullPolicy: IfNotPresent
 
@@ -334,5 +334,11 @@ DeleteBackup:
   enabled: false
   # The number of backup files and directories to retain
   count: 3     
-      
+  
+# Specify these fields for statefulSet
+statefulSet:
+  # Specify the statefulSet/Pod annotations
+  annotations: {}
+  #  sidecar.istio.io/inject: "false"
+  #  prometheus.io/scrape: "true"     
 

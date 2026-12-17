@@ -56,26 +56,21 @@ cdws_helm_chart: "{{ my_workdir }}/ibm-cdws/"
 
 # https://github.com/IBM/charts/tree/master/repo/ibm-helm
 compatibility_matrix:
+  6.5.0.0_iFix00-2026-10-09:
+    helm_version: "1.2.0"
+    image_tag: "6.5.0.0_iFix00-2026-10-09"
+  6.4.0.12_iFix00-2026-10-08:
+    helm_version: "1.1.25"
+    image_tag: "6.4.0.12_iFix00-2026-10-08"
+  6.4.0.11_iFix00-2026-09-18:
+    helm_version: "1.1.24"
+    image_tag: "6.4.0.11_iFix00-2026-09-18"
+  6.4.0.10_iFix01-2026-08-24:
+    helm_version: "1.1.23"
+    image_tag: "6.4.0.10_iFix01-2026-08-24"
   6.4.0.8_iFix00-2026-05-22:
     helm_version: "1.1.17"
-    image_repository: "cp.icr.io/cp/ibm-cdws/cdws"
     image_tag: "6.4.0.8_iFix00-2026-05-22"
-  6.4.0.7_iFix00-2026-04-10:
-    helm_version: "1.1.16"
-    image_repository: "cp.icr.io/cp/ibm-cdws/cdws"
-    image_tag: "6.4.0.7_iFix00-2026-04-10"
-  6.4.0.5_iFix00-2025-11-27:
-    helm_version: "1.1.14"
-    image_repository: "cp.icr.io/cp/ibm-cdws/cdws"
-    image_tag: "6.4.0.5_iFix00-2025-11-27"
-  6.4.0.4_ifix001:
-    helm_version: "1.1.13"
-    image_repository: "cp.icr.io/cp/ibm-cdws/cdws6.4_certified_container_6.4.0.4"
-    image_tag: "6.4.0.4_ifix001"
-  6.4.0.3_ifix000:
-    helm_version: "1.1.9"
-    image_repository: "cp.icr.io/cp/ibm-cdws/cdws6.4_certified_container_6.4.0.3"
-    image_tag: "6.4.0.3_ifix000"
 
 
 # Storage Class Matrix

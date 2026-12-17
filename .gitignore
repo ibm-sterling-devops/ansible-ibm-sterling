@@ -1,6 +1,7 @@
 *.DS_Store*
 .env
 .vscode
+.bob
 result*.txt
 readme.txt
 

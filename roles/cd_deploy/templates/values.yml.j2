@@ -29,7 +29,7 @@ replicaCount: 1
 # Specify the respective Docker Image details
 image:
   # Specify the repository name alongwith image name
-  repository: "{{ compatibility_matrix[cd_version].image_repository }}"
+  repository: "cp.icr.io/cp/ibm-connectdirect/cdu"
   # Specify the tag name for the image in double quotes 
   tag: "{{ compatibility_matrix[cd_version].image_tag }}"
   # Specify the image pull secret for the service, if the image is in private registry 

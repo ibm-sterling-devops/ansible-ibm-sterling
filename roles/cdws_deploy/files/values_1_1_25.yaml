@@ -8,7 +8,7 @@ replicaCount: 1
 # Specify the respective Docker Image details for CDWS
 image:
   # Specify the repository name alongwith image name
-  repository: cp.icr.io/cp/ibm-cdws/cdws6.4_certified_container_6.4.0.3
+  repository: cp.icr.io/cp/ibm-cdws/cdws
   # Specify respective pull policy to be used to override default `IfNotPresent` policy
   pullPolicy: Always
   # Specify the image pull secret for the service, if the image is in private registry 
@@ -17,9 +17,9 @@ image:
   # Enable true/false to pull image from Entitled Registry using below digest
   digest:
     enabled: false
-    value: "sha256:324e7b3ade8c72cf1959aa91f40e12e32b77f07f111daf14585e7214e68c5457"
+    value: "sha256:2e9853ddbe0b1c634eaeece4b7ebc1486686d05b011663a73c6adab961c534f0"
   # Specify the tag name for the image in double quotes
-  tag: "6.4.0.3_ifix000"
+  tag: "6.4.0.12_iFix00-2026-10-08"
 
 # If you want to override the default full name( <release name>-ibm-cdws )
 nameOverride: ""
@@ -84,6 +84,12 @@ cdwsParams:
   ipAddress: "127.0.0.1"
   # Set this parameter to 'yes' to configure RESTful API interface only
   restOnly: "no"
+
+  # Certificate fingerprints
+  # Support certificates with SHA256 Algorithm
+  # Value should be given in particular format
+  # CommanName1;Fingerprint1,CommanName2;Fingerprint2,CommanName3;Fingerprint3
+  certFingerPrint: ""
 
 # Set network policy
 # https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -291,3 +297,13 @@ hostAliases:
     #- ip: "127.0.0.1"
     #  hostnames:
     #  - "abcd.com"
+
+#Logs can be directed to the file system, the standard output console, or both.
+#If console.enabled = true and file.enabled = true, logs are written to both the console and file system.
+#If console.enabled = true and file.enabled = false, logs are written only to the console.
+#If console.enabled = false and file.enabled = true, logs are written only to the file system.
+logs:
+  console:
+    enabled: true
+  file:
+    enabled: true

@@ -1,4 +1,4 @@
-# (C) Copyright 2019-2024 Syncsort Incorporated. All rights reserved.
+# (C) Copyright 2019-2025 Syncsort Incorporated. All rights reserved.
 
 # Default values for b2bi.
 # This is a YAML-formatted file.
@@ -6,8 +6,10 @@
 
 global:
   ## Set the value to True in order to accept the application license 
-  ## B2BI @ https://ibm.biz/B2Bi_62
-  ## SFG  @ https://ibm.biz/SFG_620
+  ## B2BI with Red Hat OpenShift @ https://ibm.biz/B2Bi_622_withRHO
+  ## B2BI for Red Hat OpenShift  @ https://ibm.biz/B2Bi_622_forRHO
+  ## SFG with Red Hat OpenShift  @ https://ibm.biz/SFG_622_withRHO
+  ## SFG for Red Hat OpenShift   @ https://ibm.biz/SFG_622_forRHO
   license: false
   # Specify the license edition as per license agreement. Valid value is prod or non-prod for Production and 
   # Non-production respectively. Remember that this parameter is crucial for IBM Licensing and Metering Service
@@ -15,9 +17,9 @@ global:
   image:
     repository: "cp.icr.io/cp/ibm-b2bi/b2bi"
   # Provide the tag value in double quotes
-    tag: "6.2.0.2"
+    tag: "6.2.2.2"
   # If digest is specified, it takes precedence over tag
-    digest: sha256:18535ab14b171138bd1528b715686b829371af702d758e002c0f3c903670fb81
+    digest: sha256:724edfd946e57325e63c3dddf3044f123f20b6953d66260f65b3c375a2d88fee
     pullPolicy: IfNotPresent
     pullSecret: ""
   networkPolicies:
@@ -84,10 +86,45 @@ resourcesInit:
   enabled: false
   image:
     repository: "cp.icr.io/cp/ibm-b2bi/b2bi-resources"
-    tag: "6.2.0.2"
-    digest: sha256:02bf6aa98eab350402edc156b026cc1ac9d5470d93a8de5ffa3a010d2293e83e
+    tag: "6.2.2.2"
+    digest: sha256:5c33f54d49247f2994731fab25502f08a96382a7260bb11f0060cc794569628a
     pullPolicy: "IfNotPresent"
   command:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+customizationInit:
+  enabled: false
+  dataSetup:
+    enabled: false
+    # mention custom service package names to be included for DB setup. It could be set to all (default), none or comma separated list of packages
+    includeServicePackages: "all"
+  image:
+    repository: "cp.icr.io/cp/ibm-b2bi/b2bi-customization"
+    tag: "6.2.2.2"
+    digest: sha256:0b0ecfb2411a9c00c1ae8f5ebfaa9bbef45c75db546847d56f031af1f739a72e
+    pullPolicy: "IfNotPresent"
+  command:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
 
 persistence:
   enabled: true
@@ -105,6 +142,7 @@ appResourcesPVC:
 
 
 appLogsPVC:
+  enabled: false
   storageClassName: ""
   selector:
     label: "intent"
@@ -133,6 +171,7 @@ extraPVCs: []
   #  accessMode:
   #  size:
   #  mountPath:
+  #  subPath:
   #  enableVolumeClaimPerPod: false
   #  predefinedPVCName:
 
@@ -155,12 +194,27 @@ dataSetup:
   image:
     repository: "cp.icr.io/cp/ibm-b2bi/b2bi-dbsetup"
     # Provide the tag value in double quotes
-    tag: "6.2.0.2"
+    tag: "6.2.2.2"
      # If digest is specified, it takes precedence over tag
-    digest: sha256:738efece4445701ebec090b26fec6fb596cd5d5b2ac54e912bf38c3af488f000
+    digest: sha256:0456018f9ac07fafd7d8e259ace78dfabd4ee2703d7bd0944dddced0ca9119bf
     pullPolicy: IfNotPresent
     pullSecret: ""
+    resources:
+     # We usually recommend not to specify default resources and to leave this as a conscious
+     #     # choice for the user. This also increases chances charts run on environments with little
+     #         # resources, such as Minikube. If you do not want to specify resources, comment the following
+    # lines, adjust them as necessary, and add curly braces after 'resources:'.
+     limits:
+      cpu: 4000m
+      memory: 8Gi
+      ephemeral-storage: "4Gi"
+     requests:
+      cpu: 2000m
+      memory: 4Gi
+      ephemeral-storage: "2Gi" 
     extraLabels: {}
+    #configuration to add custom annotations, if any
+    #  #  extraAnnotations: {} 
 
 env:
   tz: "UTC"
@@ -198,8 +252,8 @@ integrations:
       enabled: true
     image:
       repository: "cp.icr.io/cp/ibm-itx-rs"
-      tag: "10.1.2.0.20231130"
-      digest: "sha256:bc9b60086ca95a8ef6303be33cedabf475d10dd8ad161c75567f51d19aba13b8"
+      tag: "11.0.3.0.20260625"
+      digest: "sha256:1929765d0697f77028487ecc4f79f7e58977f86cfc463f6c1c3c4736b6710601"
       pullPolicy: IfNotPresent
       pullSecret:
     dataPVC:
@@ -231,15 +285,22 @@ integrations:
       cmgrLog:
         # Supported levels are "none", "failures", "info" and "all". Default is "none".
         level: "none"
-  # Integration with ITXA Certified Container edition is supported only for release version 10.0.1.8 onwards
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+  # Integration with ITXA Certified Container edition is supported only for release version 10.0.1.9 onwards
   itxaIntegration:
     enabled: false
     dataSetup:
       enabled: true
     image:
       repository: "cp.icr.io/cp/ibm-itxa/itxa-runtime"
-      tag: "10.0.1.9-x86_64"
-      digest: sha256:d9deb24f62fdcc417b5b61ab320c5145a5e258009cc0f557a666f67d3b553bfe
+      tag: "10.0.2.2_1-x86_64-20260904"
+      digest: sha256:4d33816f104161362c1bfce38dabce9a8187de43135d8f61045818190c943837
       pullPolicy: IfNotPresent
       pullSecret:
     appSecret: "itxa-oracle-secrets"
@@ -254,13 +315,27 @@ integrations:
       port: 443
       ssl:
         enabled: true
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
     resourcesInit:
       enabled: true
       image:
         repository: "cp.icr.io/cp/ibm-itxa/itxa-resources"
-        tag: "10.0.1.9-x86_64"
-        digest: sha256:674198e0dbed8251b630aa163a8934e3b2a5b0426c0fa95cadfb7567f0410ccc
+        tag: "10.0.2.2_1-x86_64-20260904"
+        digest: sha256:86b34973e8ddcd4704a8c3ed23a1966cb2a951a3c8416f3327e81ef5dfe88145
         pullPolicy: "IfNotPresent"
+      resources:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 100m
+          memory: 128Mi
 
 #setup.cfg configuration starts here. Property names must follow camelCase format.
 setupCfg:
@@ -273,10 +348,18 @@ setupCfg:
   licenseAcceptEnableFinancialServices: false
   licenseAcceptEnableFileOperation: false
 
+  #Enable Sfg2 to access File Gateway 2.0 APIs. 
+  enableSfg2: false
+
   # Name of system passphrase secret if available
   systemPassphraseSecret: 
   #FIPS compliance mode. specify values as true/false 
   enableFipsMode: false
+  #FIPS custom profile name. if unspecified the default profile values will be used. Refer documentation for more details
+  fipsCustomProfileName: ""
+  #FIPS custom profile file name. if unspecified the default profile values will be used. Refer documentation for more details
+  #The file should be placed in the config folder or provided through customization image. Refer documentation for details
+  fipsCustomProfileFileName: ""
   # NIST 800-131a compliance mode. Please enter one of these values - strict/transition/"off"
   nistComplianceMode: "off"
 
@@ -372,6 +455,15 @@ setupCfg:
   #It will be deprecated in future release. Instead use config/jvm.options file to override or add any additional jvm configuration.
   #jvm options
   libertyJvmOptions:
+
+  # Name of Client secret which contains client id and client secret.
+  clientSecret:
+
+  # Name of the secret holding /download API secrets (e.g. DOWNLOAD_API_SECRET), if applicable.
+  downloadApiSecret:
+ 
+  # The authentication type used for legacy B2BI/SFG APIs and Customization UI. Supported values are "basic" and "oauth". Default is "basic".
+  legacyApisAuthType: basic
  
   # Default document storage option. Can be set to one of the below values
   # DB - Database (default)
@@ -563,6 +655,7 @@ asi:
     #  accessMode:
     #  size:
     #  mountPath:
+    #  subPath:
     #  enableVolumeClaimPerPod: false
     #  predefinedPVCName:
 
@@ -572,6 +665,7 @@ asi:
     #  image: "{{ .Values.init.image.repository }}:{{ .Values.init.image.tag }}"
     #  imagePullPolicy: {{ .Values.init.image.pullPolicy }}
     #  command:
+    #  resources: {}
     #  shareVolume: false
     #  localMountPath: 
     #  appMountPath:
@@ -584,7 +678,7 @@ asi:
     limits:
       cpu: 4000m
       memory: 8Gi
-      ephemeral-storage: "4Gi"
+      ephemeral-storage: "6Gi"
     requests:
       cpu: 2000m
       memory: 4Gi
@@ -603,6 +697,9 @@ asi:
   # for pod Affinity and podAntiAffinity
   extraLabels: {}
     #asiLabel: asiValue
+  
+  #configuration to add custom annotations, if any
+  extraAnnotations: {}
   
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution: []
@@ -653,6 +750,19 @@ asi:
   myFgAccess:
     myFgPort:
     myFgProtocol:
+
+  jmxMonitoring:
+    enabled: false
+    port:
+    authentication:
+      enabled: false
+      secretName: 
+    ssl:
+      enabled: false
+      clientAuth: false
+  javaSecurity:
+    keystoreSecret:  
+    truststoreSecret: 
 
   hostAliases: []
   #- ip: "127.0.0.1"
@@ -845,6 +955,7 @@ ac:
     #  accessMode:
     #  size:
     #  mountPath:
+    #  subPath:
     #  enableVolumeClaimPerPod: false
     #  predefinedPVCName:
   
@@ -854,6 +965,7 @@ ac:
     #  image: "{{ .Values.init.image.repository }}:{{ .Values.init.image.tag }}"
     #  imagePullPolicy: {{ .Values.init.image.pullPolicy }}
     #  command:
+    #  resources: {}
     #  shareVolume: false
     #  localMountPath: 
     #  appMountPath:
@@ -885,6 +997,9 @@ ac:
   # for pod Affinity and podAntiAffinity
   extraLabels: {}
     #acLabel: acValue
+
+  #configuration to add custom annotations, if any
+  extraAnnotations: {}  
   
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution: []
@@ -1030,6 +1145,12 @@ api:
         targetPort: https
         nodePort: 30006
         protocol: TCP
+      fg2https:
+        name: fg2https
+        port: 35009
+        targetPort: fg2https
+        nodePort: 30009
+        protocol: TCP
     extraPorts: []
       #-name: http-1
       # port: 35000
@@ -1080,6 +1201,7 @@ api:
     #  accessMode:
     #  size:
     #  mountPath:
+    #  subPath: 
     #  enableVolumeClaimPerPod: false
     #  predefinedPVCName:
 
@@ -1089,6 +1211,7 @@ api:
     #  image: "{{ .Values.init.image.repository }}:{{ .Values.init.image.tag }}"
     #  imagePullPolicy: {{ .Values.init.image.pullPolicy }}
     #  command:
+    #  resources: {}
     #  shareVolume: false
     #  localMountPath: 
     #  appMountPath:
@@ -1120,6 +1243,9 @@ api:
   # for pod Affinity and podAntiAffinity
   extraLabels: {}
     #apiLabel: apiValue
+
+  #configuration to add custom annotations, if any
+  extraAnnotations: {}  
   
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution: []
@@ -1227,21 +1353,26 @@ fullnameOverride: ""
 # Test container
 test:
   image:
-    repository: 'cp.icr.io/cp/opencontent-common-utils'
-    tag: '1.1.65'
-    digest: sha256:1c72dee7fa67e738301efb7eea1b968ee668b6688d02a3e72cb8ef238ad8fcf7
+    repository: 'cp.icr.io/cp/ibm-b2bi/b2bi-common-utils'
+    tag: '1.0.0.2'
+    digest: sha256:1f73fcb48899068dd22bfc1a2d35a840f510a54f7df59d275efe084b163c7d79
     pullPolicy: 'IfNotPresent'
+  extraLabels: {}  
+  #configuration to add custom annotations, if any
+  #  #  extraAnnotations: {}
 
 purge:
   enabled: true
   image:
     repository: "cp.icr.io/cp/ibm-b2bi/b2bi-purge"
   # Provide the tag value in double quotes
-    tag: "6.2.0.2"
-    digest: sha256:f2b3c113d0bbc4967d9248b241e33b67ca16a20bb0807ac17bfb5a6c13802a27
+    tag: "6.2.2.2"
+    digest: sha256:13ba34c558435b8af0b90b17bd980c6e9ce230cb4b1ec80a57a20dcba8a37a0c
     pullPolicy: IfNotPresent
     pullSecret: ""
-    extraLabels: {}
+  extraLabels: {}
+  #configuration to add custom annotations, if any
+  #  #  extraAnnotations: {}
   # Provide a schedule for the purge job as a cron expression. For example "0 0 * * *" will run the purge job at 00:00 every day
   schedule:
   startingDeadlineSeconds: 60
@@ -1288,8 +1419,8 @@ documentService:
   image:
     repository: cp.icr.io/cp/ibm-b2bi/b2bi-documentservice
     pullPolicy: IfNotPresent
-    tag: 1.0.0.2
-    digest:
+    tag: 6.2.2.2
+    digest: sha256:89d6072a3d7361a9bcca792b5e8f5d07c7983b294038d50c42f49f559f5dc43e
     pullSecret: ""
   serviceAccount:
     name: default
@@ -1320,3 +1451,75 @@ documentService:
     keepAlive: 300000
     retryCount: 2
     disableContentCompression: true
+
+as4Service:
+  enabled: false
+  ## AS4 service   @ https://ibm.biz/AS4_622
+  license: false
+  licenseType: "non-prod"
+  image:
+    repository: "cp.icr.io/cp/ibm-b2bi/b2bi-as4service"
+    tag: "6.2.2.2"
+    digest: "sha256:b712140a3cb0301bf9b0cb8932e5875501d8b096f88f709819cbeaf087211622"
+    pullPolicy: IfNotPresent
+    pullSecret:
+  serviceAccount:
+    name: default
+  dataSetup:
+    enabled: true
+  dbSetup:
+    dbVendor:
+    dbHost:
+    dbPort:
+    dbDrivers:
+    dbSecret:
+  mqSetup:
+    mqHost:
+    mqPort:
+    mqServerChannel:
+    mqServerQueueManager:
+    mqSecret:
+  as4operational:
+    ingress:
+      internal:
+        host:
+  as4informational:
+    ingress:
+      internal:
+        host:
+
+identityService:
+  enabled: false
+  license: false
+  replicaCount: 1
+  image:
+    repository: "cp.icr.io/cp/ibm-b2bi/b2bi-identityservice"
+    # Provide the tag value in double quotes
+    tag: "1.0.0.3"
+    # If digest is specified, it takes precedence over tag
+    digest: "sha256:39cf4e9e06363cb0ad9b0c3d956fb9dc7fdb47cc4fb379cf5e1547602afb3ffc"
+    pullPolicy: IfNotPresent
+    pullSecret: ""
+  serviceAccount:
+    name: default
+  service:
+    type: ClusterIP
+    externalPort: 443
+    externalIP:
+  ingress:
+    enabled: true
+    host: ""
+  application:
+    server:
+      ssl:
+        enabled: true
+        tlsSecretName:
+    # Name of Client secret which contains client id and client secret.
+    clientSecret: "identity-client-secret"
+    # Database configuration
+    dbVendor:
+    dbHost:
+    dbPort:
+    dbData:
+    dbDrivers:
+    dbSecret:

@@ -1,6 +1,6 @@
 image:
    name: "cp.icr.io/cp/ibm-pem/pem" #Provide the value in double quotes
-   tag: "6.2.4_standard" #Specify the tag name
+   tag: "6.2.4.6_standard" #Specify the tag name
    pullPolicy: #Specify the image pull policy
    pullSecret: "" #Provide the pull secret name
 
@@ -43,6 +43,8 @@ timezone:
 volumeClaims:
    resources:
       enabled: true #if enabled persistent volume will be used
+      useDynamicProvisioning: true       # true → chart creates PVC; false → use existingClaim
+      existingClaim: ""                  # name of pre-created PVC; non-empty skips creation
       capacity: 100Mi #Specify the resources persistent volume capacity
       storageclass: slow #Specify the storage class
       subpath:
@@ -53,6 +55,10 @@ volumeClaims:
         pcm: pcm #specify the directory for pcm jars inside a persistent volume for resources with required permissions
    logs:
       enabled: true #Specify the values to true or false based on requriement
+      useDynamicProvisioning: true       # true → chart creates PVC; false → use existingClaim
+      existingClaim: ""                  # name of pre-created PVC; non-empty skips creation
+      capacity: 500Mi #Specify the logs persistent volume capacity
+      storageclass: "" #Specify the storage class
       subpath:
         migrator: migrator #specify the directory for migrator logs inside a persistent volume for logs with required permissions
         dbutils: dbutil #specify the directory for dbutils logs inside a persistent volume for logs with required permissions
@@ -65,8 +71,6 @@ volumeClaims:
         agent: agent #specify the directory for agent logs inside a persistent volume for logs with required permissions
         pcmProd: PCM_prod #specify the directory for pcmProd logs inside a persistent volume for logs with required permissions
         pcmNonProd: PCM_nonProd #specify the directory for pcmNonProd logs inside a persistent volume for logs with required permissions
-      capacity: 1Gi #Specify the logs persistent volume capacity
-      storageclass: #Specify the storage class
       accessModes:
         - ReadWriteMany #Specify the access mode for the persistent volume
 test:
@@ -95,7 +99,7 @@ dbsetup:
       default_sponsor: true #Set the value is true to onboard the default sponsor. 
     ## For more information about configuring the properties of certified container,
     #refer to
-    #https://www.ibm.com/docs/en/spems/6.2.4?topic=prerequisites-configuring-certified-container
+    #https://www.ibm.com/docs/en/spems/6.2.4.6?topic=prerequisites-configuring-certified-container
     ## LICENSE
     ## Setting this value to true enables you to accept the licenses and start
     #the docker container. Valid values are true and false.
@@ -218,6 +222,10 @@ setupfile:
     provisioner_request_listener_max_concurrency: #Specify the number of concurrent provisioning requests that should be processed. The default value is 10.
     provisioner_response_listener_max_concurrency: #Specify the number of concurrent provisioning responses that should be processed. The default value is 10.
     skipHostnameVerificationForHosts: #Specify the hostnames that should be ignored during hostname verification in the Liberty Server.
+    ratelimit:
+      limit_for_period: 45 #Specify the maximum number of requests allowed within the limit_refresh_period. Default value is 45 requests.
+      limit_refresh_period: 60 #Specify the time period in seconds for which the limit_for_period is applied. Default value is 60 seconds.
+      timeout_duration: 5 #Specify the time period in seconds after which a request will be timed out if the limit_for_period is exceeded. - This property is used only in API Gateway. Not needed for Pem, PR, and PP. The default value is 5 seconds.
 
 ssoSeas:
   enable: false #set the property to true to enable ssl connection
@@ -616,7 +624,7 @@ gateway:
     gateway:
       ## GATEWAY
       ##Enter the list of allowed cors origins in a comma separated fashion i.e. <origin1>,<origin2>,..
-      cors_allowedOrigins: "*"
+      cors_allowedOrigins: ""
       ## Enter the list of containers available for each service in a comma
       #separated fashion [https://<host1>:<port1>,https://<host2>:<port2>,...]
       pem_servers: #Specify the PEM service URL. PEM service is created with following name format: <release_name>-pem-service and port as 80. Example value: https://my-release-pem-service:80 where my-release is the release name. This field is important to specify a list of PEM containers to which API calls are sent by the Gateway. If more than one container address is specified, then the Gateway load balances.
@@ -628,18 +636,14 @@ gateway:
       truststore_type: #Specify the SSL truststore file type. For example, JKS.
       truststore_alias: #Specify the alias of server's public certificate within the truststore.
       truststore_password: #Specify the secret name for server's truststore password.
-      ratelimit:
-        limit_for_period: 45 # The maximum number of requests allowed within each limit_for_period. The default value is set to 45.
-        limit_refresh_period: 60 # The interval(in seconds) at which the rate limit is reset. The default value is set to 60.
-        timeout_duration: 5 # The maximum time(in seconds) a request will wait if the rate limit is exceeded before failing or timing out. The default value is set to 5.
         
 communitymanager:
   install: true
   image:
     repository: "cp.icr.io/cp/ibm-pem/pem_cm" #Specify the repository
     pullPolicy: Always #Specify te image pull policy
-    tag: "6.2.4" #Specify the tag name
-    pullSecret: #Provide the pull secret name
+    tag: "6.2.4.6" #Specify the tag name
+    pullSecret:  # Optional: name of the pull secret. Leave blank if the cluster automatically pulls images from the registry for the deployment
   prod:
     enable: true #If you are want to proceed for prod pcm installation then you have to mention it as true or else false
     setupfile:
@@ -651,6 +655,7 @@ communitymanager:
       cm:
         color: black  #This will enable the black theme in UI, PCM colores. red, green, grey, yellow, black
         cmSecret: ibm-pem-cm-secret-prod #Provide the password secret
+        host: #provide the server IP
         logo_location: #logo.png #uncomment logo.png if you want to use custom logo mount logo.png file as config map
         protocol:
           disallowed_special_characters: "!@#:$%^&*()+?,<>{}[]|;\"'/\\"  #We need to add the special characters in double quotes, by default <> are restricted and make sure escape characters are being handled properly
@@ -682,7 +687,7 @@ communitymanager:
                 starttls:
                   enable: true #If you want to send a mail with ssl authentication then make it as true or else false
       jwt:
-        secretkey: CACE9E5A149ED201C4033C1A1E02C9BE #Specify the jwt token
+        secretkey: #Provide the name of the Secret containing application passwords,ensure to provide JWT_SECRET_KEY value in the your secrets file
       sterling_b2bi:
         connectivity:
           api:
@@ -690,7 +695,7 @@ communitymanager:
             username: #Sterling b2bi username
             password: #pull secret name
         user:
-          cmks_validation: false #Set this value to true to integrate PCM with B2Bi
+          cmks_validation: true #Set this value to true to integrate PCM with B2Bi
           cmks: #provide app-secret name reference STERLING_SYSTEM_PASSPHRASE
         username: b2bapi_username #Sterling b2bi username used to integrate CM and B2B
         baseUrl: #Specify the B2B restapi url with port
@@ -707,6 +712,24 @@ communitymanager:
             active: false
           cd:
             net_map_name: nonprodCD #Specify the netmap name used in B2B
+            cipher-suites:
+              TLS 1.0:
+              TLS 1.1:
+              TLS 1.2:
+                - ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
+                - ECDHE_RSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_RSA_WITH_AES_128_GCM_SHA256
+                - RSA_WITH_AES_256_GCM_SHA384*
+                - RSA_WITH_AES_128_GCM_SHA256
+                - RSA_WITH_AES_256_CBC_SHA256
+                - RSA_WITH_AES_128_CBC_SHA256
+                - RSA_WITH_AES_128_CBC_SHA256
+                - ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+                - ECDHE_ECDSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_ECDSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_ECDSA_WITH_AES_256_CBC_SHA384*
+                - ECDHE_RSA_WITH_AES_256_CBC_SHA384*
+                - ECDHE_RSA_WITH_AES_128_CBC_SHA256
             proxy:
               internal: # This info will be used to create Node in Internal Proxy when CM creates B2Bi_CONNECT_DIRECT
                 server_host: #Specify the server host
@@ -783,13 +806,14 @@ communitymanager:
       saml:
         enabled: false
         ssourl: #provide the SAML 2.0 Single Sign On(SSO) URL
+        sloUrl: # The Single Logout (SLO) URL for handling user logout via SAML.
         idp:
           metadata: #provide SAML2.0 metadata file name
           registrationid: pcm #provide saml 2.0 application registration id
         idpgroupsrolemapper: pcmsuperadmin-super_admin,pcmadmin-admin,cmonboarder-on_boarder #provide your saml group vs pcm role (-), idp role name should not have special characters (-).
         defaultrole: super_admin #default role for sso user
         jwt:
-          secretkey: yeWAgVDfb$!MFn@MCJVN7uqkznHbDLR#  #provide the jwt secret key
+          secretkey: #Provide the name of the Secret containing application passwords,ensure to provide SAML_JWT_SECRET_KEY value in the your secrets file
           sessionexpire: 60 #provide your application session expiry in minutes
       sso_ssp_seas:
         enable: false
@@ -893,6 +917,7 @@ communitymanager:
       cm:
         color: black  #This will enable the black theme in UI, PCM colores. red, green, grey, yellow, black
         cmSecret: #Provide the password secret
+        host: #provide the server IP 
         logo_location: #logo.png #uncomment logo.png if you want to use custom logo mount logo.png file as config map
         protocol:
           disallowed_special_characters: "!@#:$%^&*()+?,<>{}[]|;\"'/\\"  #We need to add the special characters in double quotes, by default <> are restricted and make sure escape characters are being handled properly
@@ -923,7 +948,7 @@ communitymanager:
                 starttls:
                   enable: true #If you want to send a mail with ssl authentication then make it as true or else false
       jwt:
-        secretkey: CACE9E5A149ED201C4033C1A1E02C9BE #Specify the jwt token
+        secretkey: #Provide the name of the Secret containing application passwords,ensure to provide JWT_SECRET_KEY value in the your secrets file
       sterling_b2bi:
         connectivity:
           api:
@@ -931,7 +956,7 @@ communitymanager:
             username: #Sterling b2bi username
             password: #pull secret name
         user:
-          cmks_validation: false #Set this value to true to integrate PCM with B2Bi
+          cmks_validation: true #Set this value to true to integrate PCM with B2Bi
           cmks: #provide app-secret name reference STERLING_SYSTEM_PASSPHRASE
         username: b2bapi_username #Sterling b2bi username used to integrate CM and B2B
         baseUrl: #Specify the B2B restapi url with port
@@ -948,6 +973,24 @@ communitymanager:
             active: false
           cd:
             net_map_name: nonprodCD #Specify the netmap name used in B2B
+            cipher-suites:
+              TLS 1.0:
+              TLS 1.1:
+              TLS 1.2:
+                - ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
+                - ECDHE_RSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_RSA_WITH_AES_128_GCM_SHA256
+                - RSA_WITH_AES_256_GCM_SHA384*
+                - RSA_WITH_AES_128_GCM_SHA256
+                - RSA_WITH_AES_256_CBC_SHA256
+                - RSA_WITH_AES_128_CBC_SHA256
+                - RSA_WITH_AES_128_CBC_SHA256
+                - ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+                - ECDHE_ECDSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_ECDSA_WITH_AES_256_GCM_SHA384*
+                - ECDHE_ECDSA_WITH_AES_256_CBC_SHA384*
+                - ECDHE_RSA_WITH_AES_256_CBC_SHA384*
+                - ECDHE_RSA_WITH_AES_128_CBC_SHA256
             proxy:
               internal: # This info will be used to create Node in Internal Proxy when CM creates B2Bi_CONNECT_DIRECT
                 server_host: #Specify the server host
@@ -1024,13 +1067,14 @@ communitymanager:
       saml:
         enabled: false
         ssourl: #provide the SAML 2.0 Single Sign On(SSO) URL
+        sloUrl: # The Single Logout (SLO) URL for handling user logout via SAML.
         idp:
           metadata: #provide SAML2.0 metadata file name
           registrationid: pcm #provide saml 2.0 application registration id
         idpgroupsrolemapper: pcmsuperadmin-super_admin,pcmadmin-admin,cmonboarder-on_boarder #provide your saml group vs pcm role (-), idp role name should not have special characters (-).
         defaultrole: super_admin #default role for sso user
         jwt:
-          secretkey: yeWAgVDfb$!MFn@MCJVN7uqkznHbDLR#  #provide the jwt secret key
+          secretkey: #Provide the name of the Secret containing application passwords,ensure to provide SAML_JWT_SECRET_KEY value in the your secrets file
           sessionexpire: 60 #provide your application session expiry in minutes
       sso_ssp_seas:
         enable: false

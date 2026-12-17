@@ -1295,7 +1295,7 @@ fullnameOverride: ""
 # Test container
 test:
   image:
-    repository: 'cp.icr.io/cp/opencontent-common-utils'
+    repository: '{{ compatibility_matrix[ si_version ].test.image.repository | default("cp.icr.io/cp/opencontent-common-utils") }}'
     tag: "{{ compatibility_matrix[ si_version ].test.image.tag | default('') }}"
     digest:
     pullPolicy: 'IfNotPresent'
