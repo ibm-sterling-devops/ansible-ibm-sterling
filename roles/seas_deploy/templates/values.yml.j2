@@ -154,7 +154,7 @@ resources:
     memory: 1Gi
     ephemeral-storage: "3Gi"
 
-
+    
 affinity:
   # https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#node-affinity-beta-feature
   # The matchExpression for key 'kubernetes.io/arch' is automatically added based on
@@ -206,7 +206,6 @@ dashboard:
 # bin/log.properties, bin/security.properties, bin/ldapImportTool.properties 
 # Add/Update: Key and Value both must be provided in the below format.
 # <File Name Without Extension>_<Property Name>=<Property Value>
-
 customProperties: []
 # below is the example: 
 #customProperties:
@@ -242,7 +241,7 @@ networkPolicy:
   policyTypes:
   - Ingress
   - Egress
-
+  
   # apply ingress rule.
   ingress:
   - from:
@@ -253,7 +252,7 @@ networkPolicy:
       port: 61365
     - protocol: TCP
       port: 9080
-
+      
   # apply egress rule. 
   egress:
   - to:

@@ -179,23 +179,74 @@ initResources:
 # will be shared for resources like DB Drivers and certificates in waiting state
 #
 # Followings are DB drivers available inside jdbc driver container
-# 1. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/db2jcc_license_cu.jar
-# 2. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/db2jcc4.jar
-# 3. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.33.31/db2jcc_license_cu.jar
-# 4. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.33.31/db2jcc4.jar
-# 5. /ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-11.2.3.jre17.jar
-# 6. /ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-12.6.1.jre11.jar
-# 7. /ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-11.2.3.jre8.jar
-# 8. /ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-12.6.1.jre8.jar
-# 9. /ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-11.2.3.jre17.jar
-# 10./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-12.6.1.jre11.jar
-# 11./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-12.6.1.jre8.jar
-# 12./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-11.2.3.jre8.jar
-# 13./ibm/scc/resoures/dbdrivers/oracle/v19c/ojdbc10.jar
-# 14./ibm/scc/resoures/dbdrivers/oracle/v19c/ojdbc8.jar
-# 15./ibm/scc/resoures/dbdrivers/oracle/v21c/ojdbc11.jar
-# 16./ibm/scc/resoures/dbdrivers/oracle/v21c/ojdbc8.jar
-#
+#1. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/db2jcc4.jar
+#2. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/db2jcc_license_cu.jar
+#3. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.33.31/db2jcc4.jar
+#4. /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.33.31/db2jcc_license_cu.jar
+#5. /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.34.30/db2jcc4.jar
+#6. /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.34.30/db2jcc_license_cu.jar
+#7. /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.35.11/db2jcc4.jar
+#8. /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.35.11/db2jcc_license_cu.jar
+#9. /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.36.6/db2jcc4.jar
+#10./ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.36.6/db2jcc_license_cu.jar
+#11./ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.37.4/db2jcc4.jar
+#12./ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.37.4/db2jcc_license_cu.jar
+#13./ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.38.7/db2jcc4.jar
+#14./ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.38.7/db2jcc_license_cu.jar
+#15./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.32.28/db2jcc4.jar
+#16./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.32.28/db2jcc_license_cisuz.jar
+#17./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.33.31/db2jcc4.jar
+#18./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.33.31/db2jcc_license_cisuz.jar
+#19./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.34.30/db2jcc4.jar
+#20./ibm/scc/resoures/dbdrivers/db2/zos/v12.1/v4.34.30/db2jcc_license_cisuz.jar
+#21./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.34.30/db2jcc4.jar
+#22./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.34.30/db2jcc_license_cisuz.jar
+#23./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.35.11/db2jcc4.jar
+#24./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.35.11/db2jcc_license_cisuz.jar
+#25./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.36.6/db2jcc4.jar
+#26./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.36.6/db2jcc_license_cisuz.jar
+#27./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.37.4/db2jcc4.jar
+#28./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.37.4/db2jcc_license_cisuz.jar
+#29./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.38.7/db2jcc4.jar
+#30./ibm/scc/resoures/dbdrivers/db2/zos/v13/v4.38.7/db2jcc_license_cisuz.jar
+#31./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-10.2.4.jre11.jar
+#32./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-10.2.4.jre8.jar
+#33./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-11.2.4.jre11.jar
+#34./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-11.2.4.jre8.jar
+#35./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-12.10.2.jre11.jar
+#36./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-12.10.2.jre8.jar
+#37./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-13.6.0.jre11.jar
+#38./ibm/scc/resoures/dbdrivers/mssql/v2017/mssql-jdbc-13.6.0.jre8.jar
+#39./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-10.2.4.jre11.jar
+#40./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-10.2.4.jre8.jar
+#41./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-11.2.4.jre11.jar
+#42./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-11.2.4.jre8.jar
+#43./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-12.10.2.jre11.jar
+#44./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-12.10.2.jre8.jar
+#45./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-13.6.0.jre11.jar
+#46./ibm/scc/resoures/dbdrivers/mssql/v2019/mssql-jdbc-13.6.0.jre8.jar
+#47./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-10.2.4.jre11.jar
+#48./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-10.2.4.jre8.jar
+#49./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-11.2.4.jre11.jar
+#50./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-11.2.4.jre8.jar
+#51./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-12.10.2.jre11.jar
+#52./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-12.10.2.jre8.jar
+#53./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-13.6.0.jre11.jar
+#54./ibm/scc/resoures/dbdrivers/mssql/v2022/mssql-jdbc-13.6.0.jre8.jar
+#55./ibm/scc/resoures/dbdrivers/mssql/v2025/mssql-jdbc-12.10.2.jre11.jar
+#56./ibm/scc/resoures/dbdrivers/mssql/v2025/mssql-jdbc-12.10.2.jre8.jar
+#57./ibm/scc/resoures/dbdrivers/mssql/v2025/mssql-jdbc-13.6.0.jre11.jar
+#58./ibm/scc/resoures/dbdrivers/mssql/v2025/mssql-jdbc-13.6.0.jre8.jar
+#59./ibm/scc/resoures/dbdrivers/oracle/v19c/ojdbc10.jar
+#60./ibm/scc/resoures/dbdrivers/oracle/v19c/ojdbc8.jar
+#61./ibm/scc/resoures/dbdrivers/oracle/v21c/ojdbc11.jar
+#62./ibm/scc/resoures/dbdrivers/oracle/v21c/ojdbc8.jar
+#63./ibm/scc/resoures/dbdrivers/oracle/v23ai/ojdbc11.jar
+#64./ibm/scc/resoures/dbdrivers/oracle/v23ai/ojdbc17.jar
+#65./ibm/scc/resoures/dbdrivers/oracle/v23ai/ojdbc8.jar
+#66./ibm/scc/resoures/dbdrivers/oracle/v26ai/ojdbc11.jar
+#67./ibm/scc/resoures/dbdrivers/oracle/v26ai/ojdbc17.jar
+#68./ibm/scc/resoures/dbdrivers/oracle/v26ai/ojdbc8.jar
 # To copy JDBC driver from the CC resources container, 
 # uncomment the following and remove empty square braketss next to extraInitContainers and 
 # specify the appropriate JDBC Driver path from the above list in command section for your database server type and version.
@@ -272,7 +323,14 @@ storageSecurity:
   runAsUser: "1010"
   fsGroupChangePolicy: "Always"
 
-# liveness and Probeness
+# startupProbe, livenessProbe and readinessProbe
+
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 60
+  timeoutSeconds: 45
+  periodSeconds: 45
+  
 livenessProbe:
   initialDelaySeconds: 175
   timeoutSeconds: 45
@@ -296,6 +354,10 @@ dashboard:
 # applicable for openshift environment for accessing UI 
 route:
   enabled: true
+  # Provide a custom hostname for accessing Control Center Web Application
+  host: ""
+  # Provide a custom hostname for accessing Control Center Application
+  internalRouteHost: ""
 
 autoscaling:
   enabled: false
@@ -340,7 +402,6 @@ networkPolicy:
   #     port: 58083
   #     endPort: 58083
 
-  # 1433 (MSSQL), 1521 (Oracle) 50000 (DB2), SEAS (61365/61366) 
   #apply egress rule. Default allow all egress traffic
   egress: 
     enabled: false
@@ -396,3 +457,25 @@ debugScripts: true
 
 # To enable all engine logs to redirect to console of pod 
 consoleLogEnabled: false
+
+terminationGracePeriodSeconds: 30
+
+# Tolerations: Allow pods to be scheduled on nodes with matching taints.
+tolerations: []
+  #- key: "key1"
+  #  operator: "Equal"
+  #  value: "value1"
+  #  effect: "NoExecute"
+  #  tolerationSeconds: 3600
+  #- key: "key2"
+  #  operator: "Exists"
+  #  effect: "NoSchedule"
+
+# Topology spread constraints: Ensure even distribution of pods across nodes/zones.
+topologySpreadConstraints: []
+  #- maxSkew: 1
+  #  topologyKey: topology.kubernetes.io/zone
+  #  whenUnsatisfiable: DoNotSchedule
+  #- maxSkew: 1
+  #  topologyKey: kubernetes.io/hostname
+  #  whenUnsatisfiable: ScheduleAnyway

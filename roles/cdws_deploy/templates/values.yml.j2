@@ -84,11 +84,12 @@ cdwsParams:
   ipAddress: "127.0.0.1"
   # Set this parameter to 'yes' to configure RESTful API interface only
   restOnly: "no"
-
   # Certificate fingerprints
   # Support certificates with SHA256 Algorithm
   # Value should be given in particular format
-  # CommanName1;Fingerprint1,CommanName2;Fingerprint2,CommanName3;Fingerprint3
+  # CommonName1;Fingerprint1,CommonName2;Fingerprint2,CommonName3;Fingerprint3
+  # In case of Same CommonName and multiple Fingerprint
+  # CommonName1;Fingerprint1;Fingerprint2;Fingerprint3,CommonName2;Fingerprint2
   certFingerPrint: ""
 
 # Set network policy
@@ -182,7 +183,7 @@ autoscaling:
   # Specfiy to define number of minumum replicas of pods when autoscaling is enabled
   minReplicas: {{ cdws_replica_count }}
   # Specfiy to define number of maximum replicas of pods when autoscaling is enabled
-  maxReplicas: 3
+  maxReplicas: 2
   # Specify target CPU utilization in percentage to autoscale
   targetCPUUtilizationPercentage: 70
   # Specify target memory utilization in percentage to autoscale
@@ -298,10 +299,10 @@ hostAliases:
     #  hostnames:
     #  - "abcd.com"
 
-#Logs can be directed to the file system, the standard output console, or both.
-#If console.enabled = true and file.enabled = true, logs are written to both the console and file system.
-#If console.enabled = true and file.enabled = false, logs are written only to the console.
-#If console.enabled = false and file.enabled = true, logs are written only to the file system.
+# Logs can be directed to the file system, the standard output console, or both.
+# If console.enabled = true and file.enabled = true, logs are written to both the console and file system.
+# If console.enabled = true and file.enabled = false, logs are written only to the console.
+# If console.enabled = false and file.enabled = true, logs are written only to the file system.
 logs:
   console:
     enabled: true

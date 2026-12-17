@@ -120,7 +120,6 @@ compatibility_matrix:
             tag: "10.0.2.2_1-x86_64-20260904"
     test:
       image:
-        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
         tag: "1.0.0.3"
   6.2.2.2:
     helm_version: "3.2.4"
@@ -145,7 +144,6 @@ compatibility_matrix:
             tag: "10.0.2.2_1-x86_64-20260904"
     test:
       image:
-        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
         tag: "1.0.0.2"
   6.2.2.1_1:
     helm_version: "3.2.3"
@@ -170,7 +168,6 @@ compatibility_matrix:
             tag: "10.0.2.1-x86_64-20251205"
     test:
       image:
-        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
         tag: "1.0.0.0"
   6.2.2.1:
     helm_version: "3.2.2"
@@ -195,7 +192,6 @@ compatibility_matrix:
             tag: "10.0.2.1-x86_64-20251205"
     test:
       image:
-        repository: "cp.icr.io/cp/ibm-b2bi/b2bi-common-utils"
         tag: "1.0.0.0"
   6.2.2.0:
     helm_version: "3.2.0"

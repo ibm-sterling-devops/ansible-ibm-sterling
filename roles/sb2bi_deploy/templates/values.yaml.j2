@@ -181,7 +181,7 @@ dataSetup:
      # We usually recommend not to specify default resources and to leave this as a conscious
      #     # choice for the user. This also increases chances charts run on environments with little
      #         # resources, such as Minikube. If you do not want to specify resources, comment the following
-     #             # lines, adjust them as necessary, and add curly braces after 'resources:'
+    # lines, adjust them as necessary, and add curly braces after 'resources:'.
      limits:
       cpu: 4000m
       memory: 8Gi
@@ -224,7 +224,6 @@ integrations:
   seasIntegration:
     isEnabled: {{ si_helm_values.integrations.seasIntegration.isEnabled | default('false') }}
     seasVersion: "{{ compatibility_matrix[ si_version ].integrations.seasIntegration.seasVersion | default('q.0') }}"
-  # Integration with ITX is not supported in SI 6210 release
   itxIntegration:
     enabled: {{ si_itx_rs_enabled }}
     dataSetup:
@@ -409,6 +408,9 @@ setupCfg:
 
   # Name of Client secret which contains client id and client secret.
   clientSecret:
+
+  # Name of the secret holding /download API secrets (e.g. DOWNLOAD_API_SECRET), if applicable.
+  downloadApiSecret:
  
   # The authentication type used for legacy B2BI/SFG APIs and Customization UI. Supported values are "basic" and "oauth". Default is "basic".
   legacyApisAuthType: basic
@@ -617,6 +619,7 @@ asi:
     #  image: "__ _Values_init_image_repository __:__ _Values_init_image_tag __"
     #  imagePullPolicy: __ _Values_init_image_pullPolicy __
     #  command:
+    #  resources: {}
     #  shareVolume: false
     #  localMountPath: 
     #  appMountPath:
@@ -629,7 +632,7 @@ asi:
     limits:
       cpu: 4000m
       memory: 8Gi
-      ephemeral-storage: "4Gi"
+      ephemeral-storage: "6Gi"
     requests:
       cpu: 2000m
       memory: 6Gi
@@ -922,6 +925,7 @@ ac:
     #  image: ""
     #  imagePullPolicy:
     #  command:
+    #  resources: {}
     #  shareVolume: false
     #  localMountPath: 
     #  appMountPath:
@@ -1295,7 +1299,7 @@ fullnameOverride: ""
 # Test container
 test:
   image:
-    repository: '{{ compatibility_matrix[ si_version ].test.image.repository | default("cp.icr.io/cp/opencontent-common-utils") }}'
+    repository: 'cp.icr.io/cp/ibm-b2bi/b2bi-common-utils'
     tag: "{{ compatibility_matrix[ si_version ].test.image.tag | default('') }}"
     digest:
     pullPolicy: 'IfNotPresent'
