@@ -3,9 +3,11 @@ Role cdws_deploy
 
 Deploy Connect:direct Webservices
 
-
 Role Variables
 --------------
+
+The helm values file used in the install is saved in the Secret `cdws-helm-values` (key `values.yml`) of the CDWS namespace.
+
 
 Environment variables for this role:
 
@@ -13,7 +15,7 @@ Environment variables for this role:
 |-----------------------------|-----------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY       | N/A             | Yes      | Entitlement registry key                         |
 | CDWS_NAMESPACE              | sterling-cdws01 | Yes      | Namespace for C:D application                    |
-| CDWS_VERSION                | 6.3.0.8_ifix000 | No       | Version of C:D container to deploy               |
+| CDWS_VERSION                | 6.5.0.0_iFix00-2026-10-09 | No       | Version of C:D container to deploy               |
 | CDWS_TRUSTSTOREPASSWORD     | changeit        | No       | Password for truststore                          |
 | CDWS_KEYSTOREPASSWORD       | changeit        | No       | Password for keystore                            |
 | CDWS_CACERT_PASSWORD        | passw0rd        | No       | Password for CA certificate                      |
@@ -24,3 +26,6 @@ Environment variables for this role:
 | CDWS_MEM_LIMITS             | 2Gi             | No       | Memory limit for the container                        |
 | CDWS_CPU_REQUESTS           | 1500m           | No       | CPU request for the container                         |
 | CDWS_MEM_REQUESTS           | 1Gi             | No       | Memory request for the container                      |
+| STORAGE_CLASS_RWO           |                 | No       | Custom Storage Class for ReadWriteOnce                |
+| STORAGE_CLASS_RWX           |                 | No       | Custom Storage Class for ReadWriteMany (the one used by the PVC) |
+| STORAGE_CLASS_MODE          | ReadWriteMany   | No       | PVC access mode (ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod). Use ReadWriteOnce with block storage |

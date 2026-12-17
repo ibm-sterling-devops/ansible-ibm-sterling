@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Connect:Direct WebService on OpenShift using Ansible Scripts
 
-Playbook will run by default the version `6.4.0.8_iFix00-2026-05-22` of Connect:Direct WebService (variable `CDWS_VERSION`, role `cdws_deploy`), but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.5.0.0_iFix00-2026-10-09` of Connect:Direct WebService (variable `CDWS_VERSION`, role `cdws_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | C:D WebService            | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
@@ -117,6 +117,20 @@ export STORAGE_CLASS_RWX=nfs-csi
 ansible-playbook playbooks/deploy_cdws.yml
 ```
 
+### Example 3: Block storage (ReadWriteOnce)
+
+Block storage classes (like `ibmc-vpc-block-*` on IBM Cloud VPC) do not support `ReadWriteMany`. Set the PVC access mode to `ReadWriteOnce`:
+
+```bash 
+cd ansible-ibm-sterling
+
+export STORAGE_CLASS_RWO=ibmc-vpc-block-metro-10iops-tier
+export STORAGE_CLASS_RWX=ibmc-vpc-block-metro-10iops-tier
+export STORAGE_CLASS_MODE=ReadWriteOnce
+
+ansible-playbook playbooks/deploy_cdws.yml
+```
+
 
 ## Environment Variable
 
@@ -126,7 +140,7 @@ Environment variables for this role:
 |-----------------------------|-----------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY       | N/A             | Yes      | Entitlement registry key                         |
 | CDWS_NAMESPACE              | sterling-cdws01 | Yes      | Namespace for C:D application                    |
-| CDWS_VERSION                | 6.4.0.8_iFix00-2026-05-22 | No       | Version of C:D container to deploy               |
+| CDWS_VERSION                | 6.5.0.0_iFix00-2026-10-09 | No       | Version of C:D container to deploy               |
 | CDWS_TRUSTSTOREPASSWORD     | Change1t@       | No       | Password for truststore                          |
 | CDWS_KEYSTOREPASSWORD       | Change1t@       | No       | Password for keystore                            |
 | CDWS_CACERT_PASSWORD        | Password123!    | No       | Password for CA certificate                      |
@@ -139,3 +153,4 @@ Environment variables for this role:
 | CDWS_MEM_REQUESTS           | 1Gi             | No       | Memory request for the container                 |
 | STORAGE_CLASS_RWO           |                 | No       | Custom Storage Class fo ReadWriteOnce            |
 | STORAGE_CLASS_RWX           |                 | No       | Custom Storage Class fo ReadWriteMany            |
+| STORAGE_CLASS_MODE          | ReadWriteMany   | No       | PVC access mode (ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod) |

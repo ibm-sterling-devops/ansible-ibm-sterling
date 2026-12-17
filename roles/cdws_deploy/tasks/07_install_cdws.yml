@@ -10,6 +10,22 @@
     dest:  "{{ my_valuesfile }}"
     mode: "0640"
 
+- name: Save the helm values file as Secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ cdws_deploy_values_secret }}"
+        namespace: "{{ cdws_namespace }}"
+        labels:
+          app.kubernetes.io/name: ibm-cdws
+      type: Opaque
+      stringData:
+        values.yml: "{{ lookup('ansible.builtin.file', my_valuesfile) }}"
+  no_log: true
+
 - name: Debug Helm installation parameters
   ansible.builtin.debug:
     msg:
@@ -81,6 +97,7 @@
       - "Release name ..................... {{ cdws_helm_release }}"
       - "Pod name ......................... {{ cdws_pod_name | default('N/A') }}"
       - "Secret (credentials) ............. {{ cdws_secret }}"
+      - "Secret (helm values) ............. {{ cdws_deploy_values_secret }}"
       - "=============================================="
   when: not cdws_skip_helm
 

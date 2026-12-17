@@ -205,7 +205,7 @@ pvClaim:
   storageClassName: "{{ storage_class_matrix[ storage_class_provider ].rwx }}" 
   # Specify persistent volume access mode
   # ref: https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes
-  accessMode: "ReadWriteMany"
+  accessMode: "{{ storage_class_mode }}"
   selector:
     # Specify this to use selector label name for PV-PVC bind
     label: ""

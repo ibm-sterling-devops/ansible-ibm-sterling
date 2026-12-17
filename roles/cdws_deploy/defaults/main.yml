@@ -10,7 +10,7 @@ cdws_action: "{{ lookup('env', 'CDWS_ACTION') | default('install', true) }}"
 # Configure C:D WebService instance
 # -----------------------------------------------------------------------------------------------------------------
 cdws_namespace: "{{ lookup('env', 'CDWS_NAMESPACE') | default('sterling-cdws-dev01', true) }}"
-cdws_version: "{{ lookup('env', 'CDWS_VERSION') | default('6.4.0.8_iFix00-2026-05-22', true) }}"
+cdws_version: "{{ lookup('env', 'CDWS_VERSION') | default('6.5.0.0_iFix00-2026-10-09', true) }}"
 
 cdws_license_type: "{{ lookup('env', 'CDWS_LICENSE_TYPE') | default('non-prod', true) }}" # prod or no-prod
 cdws_truststore_password: "{{ lookup('env', 'CDWS_TRUSTSTOREPASSWORD') | default('Change1t@', true) }}"
@@ -25,6 +25,7 @@ cdws_skip_helm: "{{ lookup('env', 'CDWS_SKIP_HELM') | default(false, true) }}"
 # -----------------------------------------------------------------------------
 storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default('', true) }}"
 storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default('', true) }}"
+storage_class_mode: "{{ lookup('env', 'STORAGE_CLASS_MODE') | default('ReadWriteMany', true) }}" # PVC access mode: ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod
 cdws_storage_capacity: "{{ lookup('env', 'CDWS_STORAGE_CAPACITY') | default('500Mi', true) }}"
 
 # Request/limit defaults
@@ -43,6 +44,7 @@ cdws_timezone: "{{ lookup('env', 'CDWS_TIMEZONE') | default('America/New_York', 
 cdws_registry_secret: ibm-registry-secret
 cdws_secret: cdws-secret
 cdws_deploy_cert_secret: mycdws-cert-secret
+cdws_deploy_values_secret: cdws-helm-values # Secret where the helm values file is saved
 cdws_cert_crt: "{{ my_workdir }}/cdwscert.crt" # CD install script only support extensions .crt, .pem and .cer
 cdws_cert_key: "{{ my_workdir }}/cdwskey.pem"
 cdws_cert_pem: "{{ my_workdir }}/cdwscert.pem"
