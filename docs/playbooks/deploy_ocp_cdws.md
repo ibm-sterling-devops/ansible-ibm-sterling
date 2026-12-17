@@ -4,8 +4,11 @@ Playbook will run the last version of Connect:Direct WebService, but take care o
 
 | C:D WebService            | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
-| 6.4.0.4_ifix001           | >= 4.14 and <= 4.18 | >=1.27.0 <1.33.0    | 1.1.13     |
-| 6.4.0.3_ifix000           | >= 4.14 and <= 4.18 | >=1.27.0 <1.33.0    | 1.1.13     |
+| 6.5.0.0_iFix00-2026-10-09 | >= 4.18             | >=1.33.0            | 1.2.0    |
+| 6.4.0.12_iFix00-2026-10-08| >= 4.14 and <= 4.19 | >=1.27.0 <1.34.0    | 1.1.25   |
+| 6.4.0.11_iFix00-2026-09-18| >= 4.14 and <= 4.19 | >=1.27.0 <1.34.0    | 1.1.24   |
+| 6.4.0.10_iFix01-2026-08-24| >= 4.14 and <= 4.19 | >=1.27.0 <1.34.0    | 1.1.23   |
+| 6.4.0.8_iFix00-2026-05-22 | >= 4.14 and <= 4.19 | >=1.27.0 <1.34.0    | 1.1.17   |
 
 
 ## Preparation
@@ -123,7 +126,7 @@ Environment variables for this role:
 |-----------------------------|-----------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY       | N/A             | Yes      | Entitlement registry key                         |
 | CDWS_NAMESPACE              | sterling-cdws01 | Yes      | Namespace for C:D application                    |
-| CDWS_VERSION                | 6.4.0.3_ifix000 | No       | Version of C:D container to deploy               |
+| CDWS_VERSION                | 6.4.0.8_iFix00-2026-05-22 | No       | Version of C:D container to deploy               |
 | CDWS_TRUSTSTOREPASSWORD     | Change1t@       | No       | Password for truststore                          |
 | CDWS_KEYSTOREPASSWORD       | Change1t@       | No       | Password for keystore                            |
 | CDWS_CACERT_PASSWORD        | Password123!    | No       | Password for CA certificate                      |

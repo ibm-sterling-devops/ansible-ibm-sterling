@@ -4,8 +4,11 @@ Playbook will run the last version of SEAS, but take care of Kubernetes/Openshif
 
 | Sterling Secure Proxy     | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
-| 6.2.1.1-iFix00-2025-10-15 | >= 4.13 and <= 4.16 | >=1.26.0 <=1.30.0   | 1.6.1      |
-| 6.2.0.1.02                | >= 4.13 and <= 4.16 | >=1.26.0 <=1.30.0   | 1.5.4      |
+| 6.2.2.0-iFix00-2026-09-10  | -                    | >=1.32.0            | 1.7.0    |
+| 6.2.1.3-iFix00-2026-09-02  | -                    | >=1.32.0            | 1.6.8    |
+| 6.2.1.2-iFix02-2026-07-22  | -                    | >=1.32.0            | 1.6.7    |
+| 6.2.1.2-iFix02-2026-05-25  | -                    | >=1.32.0            | 1.6.6    |
+| 6.2.1.1-iFix00-2025-10-15  | >= 4.13 and <= 4.16  | >=1.26.0 <1.34.0    | 1.6.1    |
 
 ## Preparation
 
@@ -110,7 +113,7 @@ Environment variables for this role:
 |-------------------------------------|-----------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY               | N/A             | Yes      | Entitlement registry key                         |
 | SSP_INSTANCEID                      | N/A             | Yes      | Instance ID for SSP application                  |
-| SSP_VERSION                         | 6.1.0.0.03plus  | No       | Version of SSP application                       |
+| SSP_VERSION                         | 6.2.1.2-iFix02-2026-05-25 | No       | Version of SSP application                       |
 | SSP_LICENSE_TYPE                    | non-prod        | No       | License type for SSP application (prod or non-prod) |
 | SSP_SYS_PASSPHRASE                  | Passw0rd@       | No       | System passphrase for SSP application            |
 | SSP_KEYCERT_STORE_PASSPHRASE        | changeit        | No       | Keystore and certificate store passphrase        |

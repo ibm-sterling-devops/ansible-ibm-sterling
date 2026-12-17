@@ -4,10 +4,11 @@ Playbook will run the last version of IBM Sterling Partner Engagement Manager, b
 
 | Sterling PEM              | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
-| 6.2.4.3                   | >= 4.14             | >= 1.27             | 1.4.7      |
-| 6.2.4.0.1_standard        | >= 4.14             | >= 1.27             | 1.4.2      |
-| 6.2.4_standard            | >= 4.14             | >= 1.27             | 1.4.0      |
-| 6.2.3.2                   | >= 4.14             | >= 1.27             | 1.3.2      |
+| 6.2.4.7_standard          | -                   | -                   | 1.5.3    |
+| 6.2.4.6_standard          | >= 4.19             | >= 1.32 and <= 1.36 | 1.5.2    |
+| 6.2.4.5_standard          | >= 4.19             | >= 1.32 and <= 1.36 | 1.5.1    |
+| 6.2.4.4.1_standard        | >= 4.18             | >= 1.31 and <= 1.34 | 1.5.0    |
+| 6.2.4.0.1_standard        | >= 4.14             | >= 1.27 and <= 1.30 | 1.4.2    |
 
 
 ## Deploying Sterling PEM Standard

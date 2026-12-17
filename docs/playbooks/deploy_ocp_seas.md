@@ -4,9 +4,11 @@ Playbook will run the last version of SEAS, but take care of Kubernetes/Openshif
 
 | SEAS                      | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
-| 6.1.1.2-iFix00-2025-12-18 | >= 4.13 and <= 4.16 | >=1.26.0 <=1.30.0   | 1.6.2      |
-| 6.1.1.1-iFix00-2025-10-15 | >= 4.13 and <= 4.16 | >=1.26.0 <=1.30.0   | 1.6.1      |
-| 6.1.0.2.01                | >= 4.13 and <= 4.16 | >=1.26.0 <=1.30.0   | 1.5.1      |
+| 6.1.1.5-iFix00-2026-09-30  | -                    | >=1.32.0            | 1.6.7    |
+| 6.1.1.4-iFix00-2026-07-17  | -                    | >=1.32.0            | 1.6.6    |
+| 6.1.1.3-iFix01-2026-05-25  | -                    | >=1.32.0            | 1.6.5    |
+| 6.1.1.2-iFix00-2025-12-18  | >= 4.13 and <= 4.16  | >=1.28.0 <1.34.0    | 1.6.2    |
+| 6.1.1.1-iFix00-2025-10-15  | >= 4.13 and <= 4.16  | >=1.28.0 <1.34.0    | 1.6.1    |
 
 
 ## Preparation
@@ -77,7 +79,7 @@ Environment variables for this role:
 |-------------------------------|----------------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY         | N/A                  | Yes      | Entitlement registry key                         |
 | SEAS_NAMESPACE                | N/A                  | No       | Namespace for SEAS application                   |
-| SEAS_VERSION                  | 6.1.1.2-iFix00-2025-12-18 | No  | Version of SEAS application                      |
+| SEAS_VERSION                  | 6.1.1.3-iFix01-2026-05-25 | No  | Version of SEAS application                      |
 | SEAS_SYS_PASSPHRASE           | Password123!         | No       | System passphrase for SEAS application           |
 | SEAS_ADMIN_PASSWORD           | Password123!         | No       | Admin password for SEAS application              |
 | SEAS_KEYSTORE_PASSPHRASE      | Change1t@            | No       | Keystore passphrase for SEAS application         |

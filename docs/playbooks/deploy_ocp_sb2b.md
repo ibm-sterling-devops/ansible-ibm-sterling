@@ -4,12 +4,11 @@ Playbook will run the last version of Sterling B2Bi, but take care of Kubernetes
 
 | Sterling B2Bi             | OpenShift           | Kubernetes          | helm-chart |
 |---------------------------|---------------------|---------------------|------------|
-| 6.2.1.1                   | >= 4.16             | >= 1.30 and <= 1.33 | 3.1.8      |
-| 6.2.1.0                   | >= 4.14             | >= 1.28 and <= 1.31 | 3.1.0      |
-| 6.2.0.4                   | >= 4.14             | >= 1.27             | 3.0.6      |
-| 6.2.0.3                   | >= 4.14             | >= 1.27             | 3.0.5      |
-| 6.2.0.2                   | >= 4.14 and <= 4.15 | >= 1.27 and <= 1.29 | 3.0.4      |
-| 6.2.0.1                   | >= 4.13 and <= 4.14 | >= 1.26 and <= 1.28 | 3.0.1      |
+| 6.2.2.2_1                 | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.5    |
+| 6.2.2.2                   | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.4    |
+| 6.2.2.1_1                 | >= 4.19 and <= 4.22 | >= 1.33 and <= 1.36 | 3.2.3    |
+| 6.2.2.1                   | >= 4.18 and <= 4.21 | >= 1.33 and <= 1.36 | 3.2.2    |
+| 6.2.2.0                   | >= 4.16 and <= 4.19 | >= 1.31 and <= 1.34 | 3.2.0    |
 
 
 ## Preparation
@@ -79,7 +78,7 @@ export SI_INSTANCEID=dev01
 We always run the last version of Sterling B2Bi, but you can choose to run a different version, based on your RH OpenShift version.
 
 ```bash 
-export SI_VERSION=6.2.0.4
+export SI_VERSION=6.2.2.0
 ```
 
 3) To run playbook the playbook
