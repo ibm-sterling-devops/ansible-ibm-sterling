@@ -43,19 +43,6 @@ db2_backup_storage_size: "{{ lookup('env', 'DB2_BACKUP_STORAGE_SIZE') | default(
 db2_logs_storage_size: "{{ lookup('env', 'DB2_LOGS_STORAGE_SIZE') | default('20Gi', true) }}"
 db2_temp_storage_size: "{{ lookup('env', 'DB2_TEMP_STORAGE_SIZE') | default('20Gi', true) }}"
 
-# NFS ID mapping (root squash workaround)
-# -----------------------------------------------------------------------------
-# NFS RWX storage with root squash (e.g. IBM Cloud File Storage for VPC) leaves the setuid-root
-# binaries in sqllib owned by db2inst1, and Db2 fails every login with SQL1639N.
-# When enabled, a privileged DaemonSet sets "Domain = <db2_nfs_idmap_domain>" in /etc/idmapd.conf
-# (IBM-documented no_root_squash for NFSv4.1) on ONE worker node, and the Db2 pods are pinned to it.
-db2_nfs_idmap_workers: "{{ lookup('env', 'DB2_NFS_IDMAP_WORKERS') | default('false', true) | bool }}"
-# Worker node to use; empty = reuse the node already labeled, else pick the first Ready worker
-db2_nfs_idmap_node: "{{ lookup('env', 'DB2_NFS_IDMAP_NODE') | default('', true) }}"
-db2_nfs_idmap_domain: "{{ lookup('env', 'DB2_NFS_IDMAP_DOMAIN') | default('slnfsv4.com', true) }}"
-db2_nfs_idmap_namespace: db2-nfs-idmap
-db2_nfs_idmap_node_label_key: sterling.ibm.com/db2-nfs-idmap
-
 # Storage Class Matrix
 # -----------------------------------------------------------------------------
 storage_class_matrix:

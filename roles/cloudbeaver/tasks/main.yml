@@ -11,7 +11,6 @@
         name: "{{ cb_namespace }}"
         labels:
           name: cloudbeaver
-  register: cout
 
 # Create Secrets
 # -----------------------------------------------------------------------------
@@ -29,6 +28,7 @@
       type: Opaque
       stringData:
         cloudbeaver-password: "{{ cb_password }}"
+  no_log: true
 
 # Create ServiceAccount
 # -----------------------------------------------------------------------------
@@ -80,21 +80,10 @@
       spec:
         accessModes:
           - ReadWriteOnce
-        storageClassName: ibmc-file-gold
-        # volumeMode: Filesystem
+        storageClassName: "{{ cb_storage_class | default(omit, true) }}"
         resources:
           requests:
-            storage: 20Mi
-
-- name: Wait for PVC to be Bound cloudbeaver-data-pvc
-  kubernetes.core.k8s_info:
-    kind: PersistentVolumeClaim
-    name: cloudbeaver-data-pvc
-    namespace: "{{ cb_namespace }}"
-  register: pvc_info
-  until: pvc_info.resources[0].status.phase == 'Bound'
-  retries: 15  # Total retries will be 15 * 20s = 300s (5 minutes)
-  delay: 20     # Wait for 20 seconds between each retry
+            storage: "{{ cb_storage_size }}"
 
 # Apply Deployment
 # -----------------------------------------------------------------------------
@@ -115,6 +104,8 @@
           matchLabels:
             app: cloudbeaver
         replicas: 1
+        strategy:
+          type: Recreate # the volume is ReadWriteOnce
         template:
           metadata:
             labels:
@@ -123,15 +114,20 @@
             serviceAccountName: cloudbeaver-sa
             containers:
               - name: cloudbeaver
-                image: dbeaver/cloudbeaver:latest
+                image: "{{ cb_image }}"
                 ports:
                   - containerPort: 8978
                     name: http
+                readinessProbe:
+                  httpGet:
+                    path: /
+                    port: http
+                  initialDelaySeconds: 20
+                  periodSeconds: 10
+                  failureThreshold: 30
                 env:
                   - name: CB_SERVER_NAME
                     value: CloudBeaver
-                  - name: CB_SERVER_URL
-                    value: "http://cloudbeaver.{{ cb_namespace }}.svc.cluster.local"
                   - name: CB_ADMIN_NAME
                     value: "{{ cb_admin }}"
                   - name: CB_ADMIN_PASSWORD
@@ -181,12 +177,35 @@
         labels:
           app: cloudbeaver
       spec:
-        selector:
-          app: cloudbeaver
-        # tls:
-        #   insecureEdgeTerminationPolicy: Redirect
-        #   termination: passthrough
+        tls:
+          termination: edge
+          insecureEdgeTerminationPolicy: Redirect
         to:
           kind: Service
           name: cloudbeaver-svc
+        port:
+          targetPort: http
         wildcardPolicy: None
+  register: cb_route
+
+# Wait and display
+# -----------------------------------------------------------------------------
+- name: Wait for Deployment Cloudbeaver to be available
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    name: cloudbeaver
+    namespace: "{{ cb_namespace }}"
+  register: cb_deployment
+  until:
+    - cb_deployment.resources | length > 0
+    - cb_deployment.resources[0].status.availableReplicas | default(0) | int >= 1
+  retries: 30
+  delay: 10
+
+- name: Display Cloudbeaver information
+  ansible.builtin.debug:
+    msg:
+      - "URL ........................ https://{{ cb_route.result.spec.host }}"
+      - "Admin user ................. {{ cb_admin }}"
+      - "Admin password ............. secret cloudbeaver-secret (key cloudbeaver-password) in namespace {{ cb_namespace }}"

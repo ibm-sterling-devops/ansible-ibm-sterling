@@ -22,6 +22,9 @@ Environment variables for this role:
 | SCC_TRUSTSTORE_PASSWORD     | changeit              | No       | Truststore password for SCC application          |
 | SCC_KEYSTORE_PASSWORD       | changeit              | No       | Keystore password for SCC application            |
 | SCC_EMAIL_PASSWORD          | passw0rd              | No       | Email password for SCC application               |
+| SCC_USERKEY                 | passw0rd              | No       | User key (`.userKey` of the SCC secret)          |
+| SCC_PVC_SIZE                | 2Gi                   | No       | Size of the CCM and user-inputs PVCs             |
+| SCC_SKIP_HELM               | false                 | No       | Generate secrets/values but do not run `helm install` |
 | SCC_DBVENDOR                | N/A                   | No       | Database vendor for SCC application              |
 | SCC_DBHOST                  | N/A                   | No       | Database host for SCC application                |
 | SCC_DBPORT                  | N/A                   | No       | Database port for SCC application                |
@@ -38,3 +41,12 @@ Environment variables for this role:
 | SCC_JMS_KEYSTORE_PASSWORD   | N/A                   | No       | JMS keystore password for SCC application        |
 | SCC_JMS_TRUSTSTORE_PASSWORD | N/A                   | No       | JMS truststore password for SCC application      |
 | SCC_TIMEZONE                | America/New_York      | No       | Timezone for SCC application                     |
+
+Database
+--------
+
+The database facts (`scc_dbvendor`, `scc_dbhost`, `scc_dbport`, `scc_dbname`, `scc_dbuser`, `scc_dbpassword`) come from, in this order:
+
+1. Db2 Operator: `scc_setup_db2operator` exports them and sets `scc_db2operator: true` (see `playbooks/deploy_scc_db2_operator.yml`).
+2. Helm Db2 (`scc_deploy_db2` + `scc_setup_db2`): looked up in the namespace `ibm-scc-<id>-db2` (or `DB2_NAMESPACE`).
+3. Any other database: the `SCC_DB*` environment variables.

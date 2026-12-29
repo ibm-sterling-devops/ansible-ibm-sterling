@@ -1,0 +1,80 @@
+#!/bin/bash
+
+# Source Db2 environment profile
+if [ -f "/mnt/blumeta0/home/{{ db2_user }}/sqllib/db2profile" ]; then
+    source "/mnt/blumeta0/home/{{ db2_user }}/sqllib/db2profile"
+elif [ -f "$HOME/sqllib/db2profile" ]; then
+    source "$HOME/sqllib/db2profile"
+fi
+
+log_file="/tmp/setupdb_scc.log"
+
+function log_message() {
+    local message="$1"
+    local msgtype="${2:-INFO}"
+    local timestamp
+    timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+    echo "$timestamp: [$msgtype] $message" | tee -a "$log_file"
+}
+
+function db2_verify_and_start {
+    log_message "Verifying Db2 instance status..."
+    local counter=0
+    local max_checks=15
+    local interval=10
+
+    while ! db2gcf -s | grep Available >/dev/null 2>&1; do
+        if [ $counter -ge $max_checks ]; then
+            log_message "Db2 did not become Available in time." "ERROR"
+            exit 2
+        fi
+        log_message "Db2 is not ready yet. Waiting $interval seconds... ($counter/$max_checks)"
+        sleep $interval
+        counter=$((counter + 1))
+    done
+    log_message "Db2 instance is Available."
+}
+
+# create_scc_tablespaces <database>
+function create_scc_tablespaces {
+    local db="$1"
+    local sql="/tmp/create_${db}_db2.sql"
+
+    log_message "create_scc_tablespaces: START creating Bufferpools and Tablespaces on $db"
+
+    local ts_check
+    ts_check=$(db2 -x "connect to $db > /dev/null; select count(*) from syscat.tablespaces where tbspace='TS_REG16_$db'; connect reset > /dev/null" 2>/dev/null | tr -d ' ')
+    if [ "$ts_check" = "1" ]; then
+        log_message "Tablespaces already exist in $db - SKIPPING creation"
+        return 0
+    fi
+
+    if [ ! -f "$sql" ]; then
+        log_message "SQL file $sql not found!" "ERROR"
+        exit 1
+    fi
+
+    db2 -tvf "$sql" -z "/tmp/create_${db}_db2.log" >> "$log_file" 2>&1
+    local db2_rc=$?
+
+    # rc 2 = statements with warnings; accept it only if the last tablespace exists
+    ts_check=$(db2 -x "connect to $db > /dev/null; select count(*) from syscat.tablespaces where tbspace='TS_REG16_$db'; connect reset > /dev/null" 2>/dev/null | tr -d ' ')
+    if [ "$ts_check" != "1" ]; then
+        log_message "create_scc_tablespaces: Failed to create bufferpools/tablespaces on $db (rc=$db2_rc)" "ERROR"
+        exit "${db2_rc:-1}"
+    fi
+
+    log_message "create_scc_tablespaces: $db SUCCESS"
+}
+
+########################## Main Execution ##########################
+log_message "Starting Db2 Operator setup for Sterling Control Center"
+log_message "Target Databases: {{ scc_db2_databases | join(' ') }}"
+
+db2_verify_and_start
+for db in {{ scc_db2_databases | join(' ') }}; do
+    create_scc_tablespaces "$db"
+done
+
+log_message "setupdb.sh:SUCCESS"
+exit 0

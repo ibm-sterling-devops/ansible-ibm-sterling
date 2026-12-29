@@ -1,0 +1,188 @@
+---
+# 3. Detect if the cluster supports GrafanaDashboards
+# ---------------------------------------------------
+- name: Get cluster info
+  kubernetes.core.k8s_cluster_info:
+  register: api_status
+  no_log: true
+
+- name: Determine cluster grafana capabilities
+  ansible.builtin.set_fact:
+    supports_grafanav5: "{{
+      api_status is defined and
+      api_status.apis is defined and
+      api_status.apis['grafana.integreatly.org/v1beta1'] is defined }}"
+
+# 4. Lookup any existing kafka user in the kafka namespace to use the same password
+# ---------------------------------------------------------------------------------
+- name: "Lookup any existing Kafka User Secret"
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    name: "{{ kafka_user_name }}"
+    namespace: "{{ kafka_namespace }}"
+  register: kafka_user_secret_lookup
+
+- name: "Set kafka user password fact based on any existing secret"
+  ansible.builtin.set_fact:
+    kafka_user_password: "{{ kafka_user_secret_lookup.resources[0].data.password | b64decode }}"
+  when:
+    - kafka_user_secret_lookup is defined
+    - kafka_user_secret_lookup.resources[0].data.password is defined
+
+# 5. Provide debug
+# -----------------------------------------------------------------------------
+- name: "Debug information"
+  ansible.builtin.debug:
+    msg:
+      - "Kafka namespace ....................... {{ kafka_namespace }}"
+      - "Kafka version ......................... {{ kafka_version }}"
+      - "Kafka cluster name .................... {{ kafka_cluster_name }}"
+      - "Kafka cluster size .................... {{ kafka_cluster_size }}"
+      - "Kafka kafka storage class ............. {{ kafka_storage_class }}"
+      - "Kafka kafka storage size .............. {{ kafka_storage_size }}"
+      - "Kafka user ............................ {{ kafka_user_name }}"
+      - "Cluster supports grafana v5 ........... {{ supports_grafanav5 }}"
+
+# 6. Create the namespace (the operator must watch it, see role strimzi_operator)
+# -----------------------------------------------------------------------------
+- name: "Create Kafka namespace"
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ kafka_namespace }}"
+
+# 7. Wait until the Kafka CRD is available
+# -----------------------------------------------------------------------------
+- name: "Wait until the kafkas.kafka.strimzi.io CRD is available (role strimzi_operator installs it)"
+  kubernetes.core.k8s_info:
+    api_version: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: "kafkas.kafka.strimzi.io"
+    wait: yes
+    wait_sleep: 10
+    wait_timeout: 300 # 5 mins until we give up waiting for the CRD to get into the expected state
+    wait_condition:
+      type: NamesAccepted
+      status: "True"
+  register: _crd_info
+  retries: 60 # ~approx 10 minutes before we give up waiting for the CRD to be created
+  delay: 10 # seconds
+  until:
+    - _crd_info.resources is defined
+    - _crd_info.resources | length > 0
+
+# 8. Lookup Kafka supported versions based upon the Kafka provider operator version
+# -----------------------------------------------------------------------------
+- name: "Lookup Kafka supported versions based upon the Strimzi operator version"
+  ansible.builtin.include_tasks: 03_lookup_supported_versions.yml
+
+# 9. Create monitoring configmap and PodMonitor custom resources
+# -----------------------------------------------------------------------------
+- name: "Create Kafka monitoring configmap"
+  kubernetes.core.k8s:
+    apply: true
+    template: "templates/metrics-configmap.yml.j2"
+
+- name: "Create Kafka PodMonitor custom resources"
+  kubernetes.core.k8s:
+    apply: true
+    template: "templates/podmonitor.yml.j2"
+
+# 10. Deploy the cluster
+# -----------------------------------------------------------------------------
+- name: "Create Kafka Cluster"
+  kubernetes.core.k8s:
+    apply: true
+    template: "templates/clusters/{{ kafka_cluster_size }}.yml.j2"
+
+# 11. Wait until the KafkaUser CRD is available
+# -----------------------------------------------------------------------------
+- name: "wait_for_crd : Wait until the kafkausers.kafka.strimzi.io CRD is available"
+  kubernetes.core.k8s_info:
+    api_version: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: "kafkausers.kafka.strimzi.io"
+    wait: yes
+    wait_sleep: 10
+    wait_timeout: 300 # 5 mins until we give up waiting for the CRD to get into the expected state
+    wait_condition:
+      type: NamesAccepted
+      status: "True"
+  register: _crd_info
+  retries: 60 # ~approx 10 minutes before we give up waiting for the CRD to be created
+  delay: 10 # seconds
+  until:
+    - _crd_info.resources is defined
+    - _crd_info.resources | length > 0
+
+# 12. Create the Sterling user
+# -----------------------------------------------------------------------------
+- name: "Create Kafka User"
+  kubernetes.core.k8s:
+    apply: true
+    template: templates/kafka-user.yml.j2
+
+# 13. Create Grafana dashboards for Kafka monitoring
+# -----------------------------------------------------------------------------
+- name: "Create Kafka monitoring dashboards (Grafana v5)"
+  kubernetes.core.k8s:
+    apply: true
+    template: "{{ item }}"
+  with_fileglob:
+    - "templates/dashboards-v5/*.yml.j2"
+  when: supports_grafanav5
+
+# 14. Lookup details
+# -----------------------------------------------------------------------------
+# We have seen instances where the Kafka cluster is reported as Ready but
+# the necessary fields in the status resource are not set yet so we retry until
+# the expected fields are set as well
+- name: "Wait for Kafka Resource to be ready (60s delay)"
+  kubernetes.core.k8s_info:
+    api_version: kafka.strimzi.io/v1
+    kind: Kafka
+    name: "{{ kafka_cluster_name }}"
+    namespace: "{{ kafka_namespace }}"
+  register: kafka_cluster_lookup
+  retries: 30 # will wait for up to 30 minutes for the listener information to be added to the status sub-resource
+  delay: 60 # seconds
+  until:
+    - kafka_cluster_lookup.resources is defined
+    - kafka_cluster_lookup.resources | length > 0
+    - kafka_cluster_lookup.resources[0].status is defined
+    - kafka_cluster_lookup.resources[0].status.conditions | selectattr('type', 'equalto', 'Ready') | map(attribute='status') | list | length > 0
+    - kafka_cluster_lookup.resources[0].status.conditions | selectattr('type', 'equalto', 'Ready')| map(attribute='status') | list | first == "True"
+    - kafka_cluster_lookup.resources[0].status.listeners is defined
+    - kafka_cluster_lookup.resources[0].status.listeners | length > 0
+
+- name: "Lookup Kafka Secret"
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    name: "{{ kafka_user_name }}"
+    namespace: "{{ kafka_namespace }}"
+  register: kafka_user_secret_lookup
+
+- name: "Set new facts based on resource lookups"
+  vars:
+    _listeners: "{{ kafka_cluster_lookup.resources[0].status.listeners }}"
+  ansible.builtin.set_fact:
+    kafka_bootstrap_host: "{{ (_listeners | selectattr('name', 'equalto', 'tls') | first).addresses[0].host }}"
+    kafka_bootstrap_cert: "{{ (_listeners | selectattr('name', 'equalto', 'tls') | first).certificates[0] }}"
+    kafka_int_bootstrap_host: "{{ (_listeners | selectattr('name', 'equalto', 'internal') | first).addresses[0].host }}"
+    kafka_int_bootstrap_cert: "{{ (_listeners | selectattr('name', 'equalto', 'internal') | first).certificates[0] }}"
+    kafka_user_password: "{{ kafka_user_secret_lookup.resources[0].data.password | b64decode }}"
+  no_log: true
+
+- name: "Debug new facts"
+  ansible.builtin.debug:
+    msg:
+      - "External listener:"
+      - "  Bootstrap host ............... {{ kafka_bootstrap_host }}"
+      - "Internal listener:"
+      - "  Bootstrap host ............... {{ kafka_int_bootstrap_host }}"
+      - "Kafka user ..................... {{ kafka_user_name }} (password in secret {{ kafka_user_name }})"

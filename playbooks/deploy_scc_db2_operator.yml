@@ -1,0 +1,20 @@
+---
+# Deploy IBM Sterling Control Center on RedHat OpenShift using Db2 Operator
+# ansible-playbook playbooks/deploy_scc_db2_operator.yml -e "ibm_catalog_enabled=false" -e "db2_operator_enabled=false"
+- name: Deploy IBM Sterling Control Center with Db2 Operator
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: ibm_catalog
+      when: ibm_catalog_enabled | default(true) | bool
+
+    - role: db2_operator
+      when: db2_operator_enabled | default(true) | bool
+
+    - role: scc_setup_db2operator  # exports scc_db* facts for scc_deploy
+      when: scc_setup_db2operator_enabled | default(true) | bool
+
+    - role: scc_deploy
+      when: scc_deploy_enabled | default(true) | bool

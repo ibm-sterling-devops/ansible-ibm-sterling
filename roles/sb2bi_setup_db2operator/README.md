@@ -33,9 +33,6 @@ This role automates the deployment of a dedicated IBM Db2 instance for Sterling 
 | `db2_log_secondary` | `40` (env `DB2_LOG_SECONDARY`) | No | `LOGSECOND` |
 | `storage_class_rwo` | Auto-detect | No | RWO storage class for data / temp |
 | `storage_class_rwx` | Auto-detect | No | RWX storage class for meta / backup / archivelogs |
-| `db2_nfs_idmap_workers` | `false` (env `DB2_NFS_IDMAP_WORKERS`) | No | Work around NFS root squash (`SQL1639N` on Db2 login, e.g. IBM Cloud File Storage for VPC): a privileged DaemonSet sets `Domain = slnfsv4.com` in `/etc/idmapd.conf` on one worker, which is labeled `sterling.ibm.com/db2-nfs-idmap=true`, and the Db2 pods are pinned to it |
-| `db2_nfs_idmap_node` | auto (env `DB2_NFS_IDMAP_NODE`) | No | Worker node to use; empty = reuse the already labeled node, else the first Ready worker |
-| `db2_nfs_idmap_domain` | `slnfsv4.com` (env `DB2_NFS_IDMAP_DOMAIN`) | No | NFSv4 idmap domain |
 
 
 ## Example Playbook

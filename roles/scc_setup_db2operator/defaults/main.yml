@@ -1,0 +1,141 @@
+---
+# Configure Db2 instance for Sterling Control Center using Db2 Operator (Db2uInstance CR)
+# -----------------------------------------------------------------------------
+
+# Entitlement
+# -----------------------------------------------------------------------------
+entitled_registry_key: "{{ lookup('env', 'ENTITLED_REGISTRY_KEY') }}"
+
+# Operator Namespace (where db2u-operator is running)
+# -----------------------------------------------------------------------------
+db2_operator_namespace: "{{ lookup('env', 'DB2_OPERATOR_NAMESPACE') | default('ibm-common-services', true) }}"
+
+# Db2 Instance Configuration
+# -----------------------------------------------------------------------------
+scc_instanceid: "{{ lookup('env', 'SCC_INSTANCEID') | default(SCC_INSTANCEID | default(''), true) }}"
+# CCM (Control Center Monitor) -> database SCCM, CCD (Control Center Director) -> database SCCD
+scc_products: "{{ lookup('env', 'SCC_PRODUCTS') | default('CCM', true) }}"
+db2_instance_name: "{{ lookup('env', 'DB2_INSTANCE_NAME') | default('db2inst1', true) }}"
+db2_namespace: "{{ lookup('env', 'DB2_NAMESPACE') | default('ibm-scc-' + scc_instanceid + '-db2u', true) }}"
+# Supported Db2 Versions:
+#   Db2 v11: 's11.5.9.0-cn9' (or 's11.5.9.0-cn7')
+#   Db2 v12: 's12.1.6.0'
+db2_version: "{{ lookup('env', 'DB2_VERSION') | default('s11.5.9.0-cn9', true) }}"
+db2_user: "{{ lookup('env', 'DB2_USER') | default('db2inst1', true) }}"
+db2_container: "{{ lookup('env', 'DB2_CONTAINER') | default('db2u', true) }}"
+
+# Database Configuration (databases SCCM / SCCD are derived from scc_products)
+# -----------------------------------------------------------------------------
+db2_db_type: "{{ lookup('env', 'DB2_DB_TYPE') | default('db2oltp', true) }}"
+# Transaction log sizing (the operator default is LOGFILSIZ=5000, LOGPRIMARY=5, LOGSECOND=20)
+db2_log_file_size: "{{ lookup('env', 'DB2_LOG_FILE_SIZE') | default('16384', true) }}"
+db2_log_primary: "{{ lookup('env', 'DB2_LOG_PRIMARY') | default('20', true) }}"
+db2_log_secondary: "{{ lookup('env', 'DB2_LOG_SECONDARY') | default('40', true) }}"
+
+# Storage Configuration
+# -----------------------------------------------------------------------------
+storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default(STORAGE_CLASS_RWO | default(''), true) }}"
+storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default(STORAGE_CLASS_RWX | default(''), true) }}"
+db2_storage_class: "{{ lookup('env', 'DB2_STORAGE_CLASS') | default('', true) }}"
+db2_meta_storage_size: "{{ lookup('env', 'DB2_META_STORAGE_SIZE') | default('10Gi', true) }}"
+db2_data_storage_size: "{{ lookup('env', 'DB2_DATA_STORAGE_SIZE') | default('20Gi', true) }}"
+db2_backup_storage_size: "{{ lookup('env', 'DB2_BACKUP_STORAGE_SIZE') | default('20Gi', true) }}"
+db2_logs_storage_size: "{{ lookup('env', 'DB2_LOGS_STORAGE_SIZE') | default('20Gi', true) }}"
+db2_temp_storage_size: "{{ lookup('env', 'DB2_TEMP_STORAGE_SIZE') | default('20Gi', true) }}"
+
+# Storage Class Matrix
+# -----------------------------------------------------------------------------
+storage_class_matrix:
+  ibmcloud:
+    rwx: "ibmc-file-gold-gid"
+    rwx_nogid: "ibmc-file-gold"
+    rwo: "ibmc-block-gold"
+    rom: ""
+    rwop: ""
+  redhat:
+    rwx: "ocs-storagecluster-cephfs"
+    rwx_nogid: "ocs-storagecluster-cephfs"
+    rwo: "ocs-storagecluster-ceph-rbd"
+    rom: ""
+    rwop: ""
+  aws:
+    rwx: "efs"
+    rwx_nogid: "efs"
+    rwo: "gp2"
+    rom: ""
+    rwop: ""
+  azure:
+    rwx: "azurefile-premium"
+    rwx_nogid: "azurefile-premium"
+    rwo: "managed-premium"
+    rom: ""
+    rwop: ""
+  azure-csi:
+    rwx: "azurefile-csi"
+    rwx_nogid: "azurefile-csi"
+    rwo: "managed-csi"
+    rom: ""
+    rwop: ""
+  techzone:
+    rwx: "managed-nfs-storage"
+    rwx_nogid: "managed-nfs-storage"
+    rwo: "managed-nfs-storage"
+    rom: "managed-nfs-storage"
+    rwop: "managed-nfs-storage"
+  ibm-spectrum:
+    rwx: "scale-cnsa"
+    rwx_nogid: "scale-cnsa"
+    rwo: "scale-cnsa"
+    rom: "scale-cnsa"
+    rwop: "scale-cnsa"
+  ibm-fyre1:
+    rwx: "rook-cephfs"
+    rwx_nogid: "rook-cephfs"
+    rwo: "rook-ceph-block"
+    rom: ""
+    rwop: ""
+  ibm-fyre2:
+    rwx: "ocs-external-storagecluster-cephfs"
+    rwx_nogid: "ocs-external-storagecluster-cephfs"
+    rwo: "ocs-external-storagecluster-ceph-rbd"
+    rom: ""
+    rwop: ""
+  hpe-storage:
+    rwx: "hpe-nfs"
+    rwx_nogid: "hpe-nfs"
+    rwo: "hpe-nfs"
+    rom: ""
+    rwop: ""
+
+# Resource Configuration (applied as requests = limits to the db2u container)
+# -----------------------------------------------------------------------------
+# Profile: small | medium | large | 2xlarge. DB2_CPU / DB2_MEMORY override the profile values.
+db2_size: "{{ lookup('env', 'DB2_SIZE') | default('small', true) | lower }}"
+db2_size_matrix:
+  small:
+    cpu: "4"
+    memory: "8Gi"
+  medium:
+    cpu: "6"
+    memory: "12Gi"
+  large:
+    cpu: "8"
+    memory: "16Gi"
+  "2xlarge":
+    cpu: "12"
+    memory: "32Gi"
+db2_cpu: "{{ lookup('env', 'DB2_CPU') | default(db2_size_matrix[db2_size].cpu, true) }}"
+db2_memory: "{{ lookup('env', 'DB2_MEMORY') | default(db2_size_matrix[db2_size].memory, true) }}"
+
+# License Configuration
+# -----------------------------------------------------------------------------
+db2_license_key: "{{ lookup('env', 'DB2_LICENSE_KEY') | default('', true) }}"
+
+# Internal Variables
+# -----------------------------------------------------------------------------
+my_workdir: /tmp
+db2_registry_secret: ibm-entitlement-key
+# Secret generated by the Db2u operator holding the db2inst1 password (key: password)
+db2_instance_secret: "c-{{ db2_instance_name | lower }}-instancepassword"
+
+# Made with Bob

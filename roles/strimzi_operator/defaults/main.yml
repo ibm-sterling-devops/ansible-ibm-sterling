@@ -1,0 +1,9 @@
+---
+strimzi_operator_name: "strimzi-kafka-operator"
+
+# Namespace where the operator runs
+strimzi_operator_namespace: "{{ lookup('env', 'STRIMZI_OPERATOR_NAMESPACE') | default('strimzi-operators', true) }}"
+
+# Namespaces watched by the operator, comma separated (STRIMZI_WATCH_NAMESPACES, else KAFKA_NAMESPACE, else sterling-kafka-strimzi).
+# The Kafka clusters must be created in one of these namespaces.
+strimzi_watch_namespaces: "{{ (lookup('env', 'STRIMZI_WATCH_NAMESPACES') | default(lookup('env', 'KAFKA_NAMESPACE'), true) | default('sterling-kafka-strimzi', true)).split(',') | map('trim') | list }}"

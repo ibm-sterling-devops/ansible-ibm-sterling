@@ -1,0 +1,60 @@
+---
+# Validate required variables for Sterling Control Center Db2 Operator setup
+
+- name: Retrieve entitled_registry_key from existing cluster secret if not set
+  when: entitled_registry_key is not defined or entitled_registry_key == ""
+  block:
+    - name: Try to get entitled key from existing namespaces
+      ansible.builtin.shell: >
+        oc get secrets -A --field-selector=metadata.name=ibm-entitlement-key -o json 2>/dev/null | jq -r '.items[0].data[".dockerconfigjson"]' | base64 -d | jq -r '.auths["cp.icr.io"].password'
+      register: _extracted_entitled_key
+      changed_when: false
+      failed_when: false
+
+    - name: Set entitled_registry_key from cluster secret
+      ansible.builtin.set_fact:
+        entitled_registry_key: "{{ _extracted_entitled_key.stdout | trim }}"
+      when: _extracted_entitled_key.rc == 0 and (_extracted_entitled_key.stdout | trim | length > 0)
+
+- name: Define Control Center products and databases
+  ansible.builtin.set_fact:
+    scc_install_ccm: "{{ 'CCM' in (scc_products | upper) }}"
+    scc_install_ccd: "{{ 'CCD' in (scc_products | upper) }}"
+
+- name: Define Db2 databases (SCCM for CCM, SCCD for CCD)
+  ansible.builtin.set_fact:
+    scc_db2_databases: "{{ (['SCCM'] if scc_install_ccm | bool else []) + (['SCCD'] if scc_install_ccd | bool else []) }}"
+
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - scc_instanceid is defined
+      - scc_instanceid | length > 0
+      - scc_db2_databases | length > 0
+      - entitled_registry_key is defined
+      - entitled_registry_key | length > 0
+      - db2_namespace is defined
+      - db2_namespace | length > 0
+      - db2_instance_name is defined
+      - db2_instance_name | length > 0
+      - db2_size in db2_size_matrix
+    fail_msg: "Required variables are missing or invalid. Please set ENTITLED_REGISTRY_KEY, SCC_INSTANCEID (and SCC_PRODUCTS with CCM and/or CCD), or DB2_NAMESPACE; DB2_SIZE must be one of {{ db2_size_matrix.keys() | list | join(', ') }}"
+    success_msg: "All required variables are set"
+
+- name: Display Sterling Control Center Db2 deployment configuration
+  ansible.builtin.debug:
+    msg:
+      - "=========================================="
+      - "Sterling Control Center Db2 Instance Configuration"
+      - "=========================================="
+      - "  Instance Name .............. {{ db2_instance_name }}"
+      - "  Instance Namespace ......... {{ db2_namespace }}"
+      - "  Version .................... {{ db2_version }}"
+      - "  License .................... {{ 'Custom' if (db2_license_key is defined and db2_license_key != '') else 'Community Edition' }}"
+      - "  DB Type .................... {{ db2_db_type }}"
+      - "  Databases .................. {{ scc_db2_databases | join(', ') }}"
+      - "  Size ....................... {{ db2_size }} ({{ db2_cpu }} CPU, {{ db2_memory }} memory)"
+      - "  Operator Namespace ......... {{ db2_operator_namespace }}"
+      - "=========================================="
+
+# Made with Bob

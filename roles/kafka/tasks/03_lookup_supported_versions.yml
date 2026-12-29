@@ -1,0 +1,41 @@
+---
+# Lookup the Kafka versions supported by the installed Strimzi operator.
+# OLM copies the operator ClusterServiceVersion to every namespace the operator watches. The operator
+# environment lists the versions in STRIMZI_KAFKA_IMAGES ("<version>=<image>", one per line).
+# -----------------------------------------------------------------------------
+- name: "Lookup the Strimzi operator ClusterServiceVersion in {{ kafka_namespace }}"
+  kubernetes.core.k8s_info:
+    api_version: operators.coreos.com/v1alpha1
+    kind: ClusterServiceVersion
+    namespace: "{{ kafka_namespace }}"
+  register: kafka_operator_csv
+  retries: 30
+  delay: 10
+  until: kafka_operator_csv.resources | selectattr('metadata.name', 'match', '^strimzi-cluster-operator') | list | length > 0
+
+- name: Set Kafka versions supported by the operator
+  vars:
+    _csv: "{{ kafka_operator_csv.resources | selectattr('metadata.name', 'match', '^strimzi-cluster-operator') | first }}"
+  ansible.builtin.set_fact:
+    kafka_supported_versions: >-
+      {{ _csv.spec.install.spec.deployments[0].spec.template.spec.containers[0].env
+         | selectattr('name', 'equalto', 'STRIMZI_KAFKA_IMAGES')
+         | map(attribute='value') | first
+         | regex_findall('(?m)^\s*([0-9]+\.[0-9]+\.[0-9]+)=') }}
+
+- name: "Debug Kafka supported versions"
+  ansible.builtin.debug:
+    msg:
+      - "Supported kafka versions ................... {{ kafka_supported_versions }}"
+      - "Current kafka version defined .............. {{ kafka_version }}"
+
+- name: "Set latest supported kafka version if current kafka version is unsupported"
+  when:
+    - kafka_supported_versions | length > 0
+    - kafka_version not in kafka_supported_versions
+  ansible.builtin.set_fact:
+    kafka_version: "{{ kafka_supported_versions | last }}"
+
+- name: "Kafka version defined"
+  ansible.builtin.debug:
+    msg: "{{ kafka_version }}"

@@ -291,7 +291,7 @@ persistentVolumeCCM:
   claimName: ""
   #if claim name is not given and enabled is true then next 3 parameters are required
   storageClassName: "{{ storage_class_matrix[scc_storage_class].rwo | default('manual') }}"
-  size: "{{ scc_helm_values.persistentVolumeCCM.size | default('2Gi')}}" # 20Gi
+  size: "{{ scc_pvc_size }}"
   accessMode: "ReadWriteOnce"
   useDynamicProvisioning: true
   selector:
@@ -306,7 +306,7 @@ persistentVolumeUserInputs:
   claimName: ""
   #if claim name is not given and enabled is true then next 3 properties are required
   storageClassName: "{{ storage_class_matrix[scc_storage_class].rwo | default('manual') }}"
-  size: "{{ scc_helm_values.persistentVolumeCCM.size | default('2Gi')}}" # 2Gi
+  size: "{{ scc_pvc_size }}"
   accessMode: "ReadWriteOnce"
   selector:
     label: ""

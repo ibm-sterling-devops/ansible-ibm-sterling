@@ -11,10 +11,6 @@
 - name: Create namespace and secrets for Db2
   ansible.builtin.include_tasks: 03_create_namespace_secrets.yml
 
-- name: Configure NFS idmap on a worker node and pin Db2 to it
-  ansible.builtin.include_tasks: 03a_setup_nfs_idmap.yml
-  when: db2_nfs_idmap_workers | bool
-
 - name: Deploy Db2 instance (BLUDB for Sterling B2Bi)
   ansible.builtin.include_tasks: 04_deploy_db2_instance.yml
 

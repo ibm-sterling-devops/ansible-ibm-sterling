@@ -1,0 +1,35 @@
+---
+# Poll Db2uInstance until it is Ready
+
+- name: Poll Db2uInstance readiness
+  when: not (db2_is_ready | default(false) | bool)
+  block:
+    - name: "Poll iteration {{ poll_iteration }}/30 - Check Db2uInstance state"
+      kubernetes.core.k8s_info:
+        api_version: db2u.databases.ibm.com/v1
+        kind: Db2uInstance
+        name: "{{ db2_instance_name }}"
+        namespace: "{{ db2_namespace }}"
+      register: _db2_inst_info
+
+    - name: Set db2_is_ready fact
+      ansible.builtin.set_fact:
+        db2_is_ready: "{{ _db2_inst_info.resources[0].status.state == 'Ready' }}"
+      when:
+        - _db2_inst_info.resources is defined
+        - _db2_inst_info.resources | length > 0
+        - _db2_inst_info.resources[0].status is defined
+        - _db2_inst_info.resources[0].status.state is defined
+
+    - name: Display current Db2 instance state
+      ansible.builtin.debug:
+        msg: "Iteration {{ poll_iteration }}/30 - Db2 Instance '{{ db2_instance_name }}' state: {{ _db2_inst_info.resources[0].status.state | default('Initializing') if (_db2_inst_info.resources is defined and _db2_inst_info.resources | length > 0 and _db2_inst_info.resources[0].status is defined) else 'Pending' }}"
+
+    - name: Wait 2 minutes before next check (iteration {{ poll_iteration }}/30)
+      ansible.builtin.pause:
+        seconds: 120
+      when:
+        - not (db2_is_ready | default(false) | bool)
+        - poll_iteration | int < 30
+
+# Made with Bob

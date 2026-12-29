@@ -4,4 +4,8 @@
   gather_facts: false
   any_errors_fatal: true
   roles:
-    - kafka
+    - role: strimzi_operator
+      when: strimzi_operator_enabled | default(true) | bool
+
+    - role: kafka
+      when: kafka_enabled | default(true) | bool

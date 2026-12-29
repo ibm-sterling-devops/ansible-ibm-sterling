@@ -1,0 +1,9 @@
+---
+- name: Lookup Storage Classes
+  ansible.builtin.include_tasks: 01_lookup_storage_classes.yml
+
+- name: Define Storage Class for Data Persistence
+  ansible.builtin.include_tasks: 02_define_storage_classes.yml
+
+- name: Install the Kafka cluster
+  ansible.builtin.include_tasks: 04_install_kafka.yml

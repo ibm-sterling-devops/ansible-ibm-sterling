@@ -3,4 +3,8 @@ cb_namespace: "{{ lookup('env', 'CB_NAMESPACE') | default('cloudbeaver', true) }
 cb_admin: "{{ lookup('env', 'CB_ADMIN') | default('cbadmin', true) }}"
 cb_password: "{{ lookup('env', 'CB_PASSWORD') | default('passw0rd', true) }}"
 
-cb_labels: cloudbeaver
+cb_image: "{{ lookup('env', 'CB_IMAGE') | default('docker.io/dbeaver/cloudbeaver:26.3.1', true) }}"
+
+# Empty = default StorageClass of the cluster
+cb_storage_class: "{{ lookup('env', 'CB_STORAGE_CLASS') | default('', true) }}"
+cb_storage_size: "{{ lookup('env', 'CB_STORAGE_SIZE') | default('1Gi', true) }}"

@@ -16,37 +16,42 @@ scc_products: "{{ lookup('env', 'SCC_PRODUCTS') | default('CCM', true) }}" # pro
 
 env_db2_namespace: "{{ lookup('env', 'DB2_NAMESPACE') }}"
 
-scc_licensetype: "{{ lookup('env', ' SCC_LICENSETYPE') | default('non-prod', true) }}" # prod or no-prod
-scc_system_passphrase: "{{ lookup('env', ' SCC_SYSTEM_PASSPHRASE') | default('passw0rd', true) }}"
+scc_licensetype: "{{ lookup('env', 'SCC_LICENSETYPE') | default('non-prod', true) }}" # prod or no-prod
+scc_system_passphrase: "{{ lookup('env', 'SCC_SYSTEM_PASSPHRASE') | default('passw0rd', true) }}"
 scc_admin: "{{ lookup('env', 'SCC_ADMIN') | default('admin', true) }}"
-scc_admin_password: "{{ lookup('env', ' SCC_ADMIN_PASSWORD') | default('passw0rd', true) }}"
-scc_truststore_password: "{{ lookup('env', ' SCC_TRUSTSTORE_PASSWORD') | default('changeit', true) }}"
-scc_keystore_password: "{{ lookup('env', ' SCC_KEYSTORE_PASSWORD') | default('changeit', true) }}"
-scc_userkey: "{{ lookup('env', ' SCC_EMAIL_PASSWORD') | default('passw0rd', true) }}"
+scc_admin_password: "{{ lookup('env', 'SCC_ADMIN_PASSWORD') | default('passw0rd', true) }}"
+scc_truststore_password: "{{ lookup('env', 'SCC_TRUSTSTORE_PASSWORD') | default('changeit', true) }}"
+scc_keystore_password: "{{ lookup('env', 'SCC_KEYSTORE_PASSWORD') | default('changeit', true) }}"
+scc_userkey: "{{ lookup('env', 'SCC_USERKEY') | default('passw0rd', true) }}"
 
-scc_dbvendor: "{{ lookup('env', ' SCC_DBVENDOR') }}"
-scc_dbhost: "{{ lookup('env', ' SCC_DBHOST') }}"
-scc_dbport: "{{ lookup('env', ' SCC_DBPORT') }}"
-scc_dbname: "{{ lookup('env', ' SCC_DBNAME') }}"
-scc_dbuser: "{{ lookup('env', ' SCC_DBUSER') }}"
-scc_dbpassword: "{{ lookup('env', ' SCC_DBPASSWORD') }}"
+scc_dbvendor: "{{ lookup('env', 'SCC_DBVENDOR') }}"
+scc_dbhost: "{{ lookup('env', 'SCC_DBHOST') }}"
+scc_dbport: "{{ lookup('env', 'SCC_DBPORT') }}"
+scc_dbname: "{{ lookup('env', 'SCC_DBNAME') }}"
+scc_dbuser: "{{ lookup('env', 'SCC_DBUSER') }}"
+scc_dbpassword: "{{ lookup('env', 'SCC_DBPASSWORD') }}"
 
-scc_emailhostname: "{{ lookup('env', ' SCC_SMTPHOST') | default('smtp.company.com', true) }}"
-scc_emailport: "{{ lookup('env', ' SCC_SMTPPORT') | default('25', true) }}"
+scc_emailhostname: "{{ lookup('env', 'SCC_SMTPHOST') | default('smtp.company.com', true) }}"
+scc_emailport: "{{ lookup('env', 'SCC_SMTPPORT') | default('25', true) }}"
 scc_emailuser: "{{ scc_admin }}"
-scc_emailrespond: "{{ lookup('env', ' SCC_EMAIL_RESPOND') | default('noreply@company.com', true) }}"
-scc_ccadmin_emailaddress: "{{ lookup('env', ' SCC_ADMIN_MAILADDR') | default('admin@company.com', true) }}"
-scc_emailpassword: "{{ lookup('env', ' SCC_EMAIL_PASSWORD') | default('passw0rd', true) }}"
-scc_smtp_tlsenabled: "{{ lookup('env', ' SCC_SMTP_TLSENABLED') | default('false', true) }}"
+scc_emailrespond: "{{ lookup('env', 'SCC_EMAIL_RESPOND') | default('noreply@company.com', true) }}"
+scc_ccadmin_emailaddress: "{{ lookup('env', 'SCC_ADMIN_MAILADDR') | default('admin@company.com', true) }}"
+scc_emailpassword: "{{ lookup('env', 'SCC_EMAIL_PASSWORD') | default('passw0rd', true) }}"
+scc_smtp_tlsenabled: "{{ lookup('env', 'SCC_SMTP_TLSENABLED') | default('false', true) }}"
 
-scc_jmsuser: "{{ lookup('env', ' SCC_JMS_USERNAME') }}"
-scc_jmspassword: "{{ lookup('env', ' SCC_JMS_PASSWORD') }}"
-scc_jmskeystorepassword: "{{ lookup('env', ' SCC_JMS_KEYSTORE_PASSWORD') }}"
-scc_jmstruststorepassword: "{{ lookup('env', ' SCC_JMS_TRUSTSTORE_PASSWORD') }}"
+scc_jmsuser: "{{ lookup('env', 'SCC_JMS_USERNAME') }}"
+scc_jmspassword: "{{ lookup('env', 'SCC_JMS_PASSWORD') }}"
+scc_jmskeystorepassword: "{{ lookup('env', 'SCC_JMS_KEYSTORE_PASSWORD') }}"
+scc_jmstruststorepassword: "{{ lookup('env', 'SCC_JMS_TRUSTSTORE_PASSWORD') }}"
 
-scc_timezone: "{{ lookup('env', ' SCC_TIMEZONE') | default('America/New_York', true) }}"
+scc_timezone: "{{ lookup('env', 'SCC_TIMEZONE') | default('America/New_York', true) }}"
 
-scc_skip_helm: "{{ lookup('env', 'SCC_SKIP_HELM') | default(false, true) }}"
+scc_skip_helm: "{{ lookup('env', 'SCC_SKIP_HELM') | default(false, true) | bool }}"
+scc_pvc_size: "{{ lookup('env', 'SCC_PVC_SIZE') | default('2Gi', true) }}"
+
+# Set to true by scc_setup_db2operator (Db2 Operator): scc_db* facts are then exported by that role
+scc_db2operator: false
+
 # Configure instance
 # -----------------------------------------------------------------------------
 scc_namespace: "ibm-scc-{{ scc_instanceid }}-app"

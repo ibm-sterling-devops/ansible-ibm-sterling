@@ -1,0 +1,71 @@
+---
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: "{{ kafka_cluster_name }}-credentials"
+  namespace: "{{ kafka_namespace }}"
+stringData:
+  username: "{{ kafka_user_name }}"
+  password: "{{ kafka_user_password }}"
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: "{{ kafka_user_name }}"
+  labels:
+    strimzi.io/cluster: "{{ kafka_cluster_name }}"
+  namespace: "{{ kafka_namespace }}"
+spec:
+  authentication:
+    type: scram-sha-512
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: "{{ kafka_cluster_name }}-credentials"
+          key: password
+  authorization:
+    type: simple
+    acls:
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: prefix
+          type: topic
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: prefix
+          type: group
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: prefix
+          type: cluster
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: literal
+          type: topic
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: literal
+          type: group
+      - host: '*'
+        operations:
+          - All
+        resource:
+          name: '*'
+          patternType: literal
+          type: cluster

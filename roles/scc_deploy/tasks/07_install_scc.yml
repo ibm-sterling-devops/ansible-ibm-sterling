@@ -2,7 +2,7 @@
 # Create Secrets for IBM Sterling Control Center
 # -----------------------------------------------------------------------------
 - name: "Generate secret scc_secret"
-  no_log: false
+  no_log: true
   kubernetes.core.k8s:
     definition:
       apiVersion: v1
@@ -43,19 +43,8 @@
   ansible.builtin.command:
     cmd: "helm install --timeout 120m0s -f {{ my_valuesfile }} -n {{ scc_namespace }} s0 {{ my_helmfile }}"
   changed_when: true
-  when: not scc_skip_helm
+  when: not scc_skip_helm | bool
   # --wait
-
-# # https://docs.ansible.com/ansible/latest/collections/kubernetes/core/helm_module.html
-# - name: Deploy Connect:Direct chart from local path
-#   kubernetes.core.helm:
-#     name: "{{ scc_helm_release }}"
-#     chart_ref: "{{ my_workdir }}/ibm-connect-direct/"
-#     release_namespace: "{{ scc_namespace }}"
-#     wait: True
-#     timeout: "{{ scc_helm_timeout }}"
-#     values_files:
-#       - "{{ my_workdir }}/myscc_values.yml"
 
 - name: "IBM Sterling Control Center Summary"
   ansible.builtin.debug:

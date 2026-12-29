@@ -15,17 +15,6 @@ spec:
     value: {{ db2_license_key }}
 {% endif %}
   nodes: 1
-{% if db2_nfs_idmap_workers | bool %}
-  affinity:
-    nodeAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        nodeSelectorTerms:
-          - matchExpressions:
-              - key: {{ db2_nfs_idmap_node_label_key }}
-                operator: In
-                values:
-                  - "true"
-{% endif %}
   version: {{ db2_version }}
   account:
     imagePullSecrets:

@@ -1,5 +1,5 @@
 ---
-# Wait for Db2 instance to be ready with automatic healing of restore_morph permissions
+# Wait for Db2 instance to be ready
 
 - name: Initialize db2_is_ready fact
   ansible.builtin.set_fact:

@@ -1,7 +1,8 @@
 galaxy_info:
   author: Enio Basso (@ebasso)
   description: |-
-    Many parts of this role was based from kafka role from ibm-mas project.
+    Kafka cluster (KRaft) managed by the Strimzi operator (role strimzi_operator).
+    Many parts of this role were based on the kafka role from the ibm-mas project.
     Thanks David Parker (@durera)
 
   license: EPL-2.0
@@ -17,5 +18,5 @@ galaxy_info:
     - ibm
     - sterling
     - devops
-    - amqstreams
+    - strimzi
     - kafka

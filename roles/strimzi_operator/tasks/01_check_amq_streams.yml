@@ -1,0 +1,16 @@
+---
+# Strimzi and Red Hat AMQ Streams provide the same CRDs, so they cannot be installed together
+- name: Lookup Subscriptions of Red Hat AMQ Streams
+  kubernetes.core.k8s_info:
+    api_version: operators.coreos.com/v1alpha1
+    kind: Subscription
+  register: _strimzi_subscriptions
+
+- name: "Assert: Stop the Strimzi install if Red Hat AMQ Streams is already installed"
+  vars:
+    _amq: "{{ _strimzi_subscriptions.resources | selectattr('spec.name', 'equalto', 'amq-streams') | list }}"
+  ansible.builtin.assert:
+    that: _amq | length == 0
+    fail_msg:
+      - "Red Hat AMQ Streams is installed in namespace {{ _amq[0].metadata.namespace | default('') }}"
+      - "Strimzi cannot be installed because it conflicts with the AMQ Streams CRDs. Uninstall AMQ Streams first."
