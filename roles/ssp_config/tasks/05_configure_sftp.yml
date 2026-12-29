@@ -1,23 +1,21 @@
 ---
 - name: Define Facts SFTP
   ansible.builtin.set_fact:
-    policy_name: "sftp-policy-01"
-    netmap_name: "sftp-netmap-01"
-    adapter_name: "sftp-adapter-01"
-    adapter_listen_port: "25000"
-    host_key: "{{ my_workdir }}/ssh_host_rsa-{{ my_serial }}.key"
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.sftp.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.sftp.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.sftp.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.sftp.adapter_listen_port | default('30120') }}"
+    outbound_node_name: "{{ ssp_cfg.sftp.sftp_node_name | default(ssp_cfg.sftp.outbound_node_name) | default('B2BI_SFTP_NODE') }}"
+    outbound_host: "{{ ssp_cfg.sftp.sftp_node_host | default(ssp_cfg.sftp.outbound_host) | default('s0-ibm-b2bi-asi-backend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    outbound_port: "{{ ssp_cfg.sftp.sftp_node_port | default(ssp_cfg.sftp.outbound_port) | default('30302') }}"
+    ssh_security_config_name: "{{ ssp_cfg.sftp.sftp_ssh_config_name | default(ssp_cfg.sftp.ssh_security_config_name) | default('defSshConfig') }}"
 
-- name: Define Facts SFTP  (XML)
+- name: Define Facts SFTP (XML)
   ansible.builtin.set_fact:
     policy_xml: "{{ lookup('template', 'sftp-policy.xml.j2') }}"
     netmap_xml: "{{ lookup('template', 'sftp-netmap.xml.j2') }}"
-    adapter_xml: |
-      {
-        "name": "sftp-adapter-01",
-        "listenPort": "30120",
-        "netmap": "sftp-passthru-nm",
-            "engineName": "ssp-engine-01",
-      }
+    adapter_xml: "{{ lookup('template', 'sftp-adapter.xml.j2') }}"
 
 - name: Create Policy SFTP
   ansible.builtin.uri:
@@ -27,20 +25,13 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ policy_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
+    return_content: true
   when:
-    - ssp_cfg.sftp.policy
-    - "policy_name not in get_all_policies.content"
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
   register: sftp_plc_cout
-
-- name: Ensure the SSH host key exists
-  ansible.builtin.command:
-    cmd: ssh-keygen -q -t rsa -b 4096 -f {{ host_key }} -N "" -C "host_key"
-  when:
-    - ssp_cfg.sftp.netmap
-    - "netmap_name not in get_all_netmaps.content"
-  register: sftp_np_cout
 
 - name: Create Netmap SFTP
   ansible.builtin.uri:
@@ -50,11 +41,12 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ netmap_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
+    return_content: true
   when:
-    - ssp_cfg.sftp.netmap
-    - "netmap_name not in get_all_netmaps.content"
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
   register: sftp_np_cout
 
 - name: Create Adapter SFTP
@@ -65,9 +57,10 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ adapter_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
+    return_content: true
   when:
-    - ssp_cfg.sftp.adapter
-    - "adapter_name not in get_all_adapters.content"
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
   register: sftp_adp_cout

@@ -1,41 +1,41 @@
 ---
 # Get Information from db2_namespace
 # -----------------------------------------------------------------------------
-- name: "Lookup Secrets from db2_namespace if provided"
-#  no_log: true
+- name: "Lookup Secrets from db2_namespace if provided (standalone)"
   kubernetes.core.k8s_info:
     api_version: v1
     kind: Secret
     name: "{{ db2_secret }}"
     namespace: "{{ db2_namespace }}"
   register: db_secret_cout
-  when: db2_namespace is defined and db2_namespace != ""
+  when:
+    - not (si_db2operator | default(false) | bool)
+    - db2_namespace is defined and db2_namespace != ""
 
-- name: "Lookup Service from db2_namespace if provided"
-#  no_log: true
+- name: "Lookup Service from db2_namespace if provided (standalone)"
   kubernetes.core.k8s_info:
     api_version: v1
     kind: Service
     name: "{{ db2_id }}-ci"
     namespace: "{{ db2_namespace }}"
   register: db_svc_cout
-  when: db2_namespace is defined and db2_namespace != ""
+  when:
+    - not (si_db2operator | default(false) | bool)
+    - db2_namespace is defined and db2_namespace != ""
 
-- name: Set Facts for Database Configuration from db2_namespace
-#  no_log: true
+- name: Set Facts for Database Configuration from db2_namespace (Standalone Db2)
   ansible.builtin.set_fact:
     si_dbvendor: "DB2"
     si_dbhost: "{{ db2_id }}-ci.{{ db2_namespace }}.svc.cluster.local"
-    si_dbport: "{{ db_svc_cout.resources[0].spec.ports[0].port }}"
+    si_dbport: "{{ db_svc_cout.resources[0].spec.ports[0].port | int }}"
     si_dbname: "B2BI"
     si_dbuser: "db2inst1"
     si_dbpassword: "{{ db_secret_cout.resources[0].data.DB2INST1_PASSWORD | b64decode }}"
   when:
+    - not (si_db2operator | default(false) | bool)
     - db2_namespace is defined and db2_namespace != ""
-    - db_secret_cout is defined and db_secret_cout != ""
-    - db_svc_cout is defined and db_svc_cout != ""
-# jdbc_url: "jdbc:db2://c-{{db2_instance_name | lower}}-db2u-engn-svc.{{ db2_namespace }}.svc:{{db2_tls_serviceport}}
-#            /{{db2_dbname}}:sslConnection=true;sslVersion={{ tls_version }};"
+    - db_secret_cout.resources is defined and db_secret_cout.resources | length > 0
+    - db_svc_cout.resources is defined and db_svc_cout.resources | length > 0
 
 - name: Set Facts for Database Configuration when is Oracle
 #  no_log: true
@@ -58,6 +58,11 @@
     si_dbdrivers: "mssql_FIXME.jar"
   when:
     - si_dbvendor is defined and si_dbvendor == "SQLServer"
+
+- name: Ensure database port is integer
+  ansible.builtin.set_fact:
+    si_dbport: "{{ si_dbport | int }}"
+  when: si_dbport is defined and si_dbport != ""
 
 # Debug
 # -----------------------------------------------------------------------------

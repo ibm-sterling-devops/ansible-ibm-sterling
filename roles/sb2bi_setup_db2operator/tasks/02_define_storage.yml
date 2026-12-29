@@ -1,0 +1,94 @@
+---
+# Intelligent storage class selection for Sterling B2Bi Db2 instance
+
+- name: Lookup Storage classes for validation
+  kubernetes.core.k8s_info:
+    kind: StorageClass
+  register: lookup_storageclasses
+
+- name: Create list of available storage classes
+  ansible.builtin.set_fact:
+    available_storage_classes: "{{ lookup_storageclasses.resources | map(attribute='metadata.name') | list }}"
+
+- name: Check if storage classes are manually specified
+  ansible.builtin.set_fact:
+    custom_sc_rwo: "{{ storage_class_rwo | default(STORAGE_CLASS_RWO | default('')) }}"
+    custom_sc_rwx: "{{ storage_class_rwx | default(STORAGE_CLASS_RWX | default('')) }}"
+  when:
+    - (storage_class_rwo is defined and storage_class_rwo != "") or (STORAGE_CLASS_RWO is defined and STORAGE_CLASS_RWO != "")
+    - (storage_class_rwx is defined and storage_class_rwx != "") or (STORAGE_CLASS_RWX is defined and STORAGE_CLASS_RWX != "")
+
+- name: Validate manually specified storage classes exist in cluster
+  ansible.builtin.assert:
+    that:
+      - custom_sc_rwo in available_storage_classes
+      - custom_sc_rwx in available_storage_classes
+    fail_msg: |
+      One or more manually specified storage classes do not exist in the cluster.
+      Specified RWO: {{ custom_sc_rwo }}
+      Specified RWX: {{ custom_sc_rwx }}
+      Available storage classes: {{ available_storage_classes | join(', ') }}
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+- name: Create storage_class_matrix with manual specification
+  ansible.builtin.set_fact:
+    storage_class_matrix:
+      custom:
+        rwo: "{{ custom_sc_rwo }}"
+        rwx: "{{ custom_sc_rwx }}"
+        rwx_nogid: "{{ custom_sc_rwx }}"
+        rom: ""
+        rwop: ""
+    storage_class_provider: "custom"
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+- name: Detect storage provider based on available storage classes
+  ansible.builtin.set_fact:
+    storage_class_provider: "{{ item.key }}"
+  when:
+    - custom_sc_rwo is not defined or custom_sc_rwo == "" or custom_sc_rwx is not defined or custom_sc_rwx == ""
+    - storage_class_provider is not defined
+    - item.value in available_storage_classes
+  loop:
+    - { key: 'ibmcloud', value: 'ibmc-file-gold' }
+    - { key: 'redhat', value: 'ocs-storagecluster-cephfs' }
+    - { key: 'aws', value: 'gp2' }
+    - { key: 'azure', value: 'azurefile-premium' }
+    - { key: 'techzone', value: 'managed-nfs-storage' }
+    - { key: 'ibm-spectrum', value: 'scale-cnsa' }
+    - { key: 'ibm-fyre1', value: 'rook-cephfs' }
+    - { key: 'ibm-fyre2', value: 'ocs-external-storagecluster-cephfs' }
+    - { key: 'hpe-storage', value: 'hpe-nfs' }
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Assert that storage class provider has been detected or specified
+  ansible.builtin.assert:
+    that: storage_class_provider is defined and storage_class_provider != ""
+    fail_msg: "Could not auto-detect storage class. Please set STORAGE_CLASS_RWO and STORAGE_CLASS_RWX environment variables."
+
+- name: Set Db2 storage class from detected provider
+  ansible.builtin.set_fact:
+    db2_storage_class_rwo: "{{ storage_class_matrix[storage_class_provider].rwo }}"
+    db2_storage_class_rwx: "{{ storage_class_matrix[storage_class_provider].rwx }}"
+  when: db2_storage_class == ""
+
+- name: Use manually specified Db2 storage class
+  ansible.builtin.set_fact:
+    db2_storage_class_rwo: "{{ db2_storage_class }}"
+    db2_storage_class_rwx: "{{ db2_storage_class }}"
+  when: db2_storage_class != ""
+
+- name: Debug storage configuration
+  ansible.builtin.debug:
+    msg:
+      - "Storage configuration for Db2:"
+      - "  Provider key ................. {{ storage_class_provider }}"
+      - "  Storage class (RWO) .......... {{ db2_storage_class_rwo }}"
+      - "  Storage class (RWX) .......... {{ db2_storage_class_rwx }}"
+
+# Made with Bob

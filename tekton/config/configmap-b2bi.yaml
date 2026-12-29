@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/component: configuration
 data:
   SI_INSTANCEID: "dev01"
-  SI_VERSION: "6.2.2.0"
+  SI_VERSION: "6.2.2.2_1"
   #
   # # Sterling B2B Integrator Configuration
   # # -----------------------------------------------------------------------------
@@ -17,7 +17,7 @@ data:
   # 
   # # B2Bi Instance Configuration
   # SI_INSTANCEID: "dev01"
-  # SI_VERSION: "6.2.2.0"
+  # SI_VERSION: "6.2.2.2_1"
   # #SI_LICENSETYPE: "prod"
   # 
   # # Storage Configuration

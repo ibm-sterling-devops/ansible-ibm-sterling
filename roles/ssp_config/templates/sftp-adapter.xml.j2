@@ -1,0 +1,25 @@
+<ftpAdapterDef>
+    <description>SFTP Adapter</description>
+    <engines>
+        <engine>
+            <engineName>{{ engine_name | default('ssp-engine-01') }}</engineName>
+            <psInName>local</psInName>
+            <psOutName>local</psOutName>
+            <eaPSName>local</eaPSName>
+            <eaServerName>local</eaServerName>
+            <startupMode>auto</startupMode>
+        </engine>
+    </engines>
+    <listenPort>{{ adapter_listen_port }}</listenPort>
+    <logLevel>DEBUG</logLevel>
+    <maxSessions>20</maxSessions>
+    <name>{{ adapter_name }}</name>
+    <netmap>{{ netmap_name }}</netmap>
+    <properties>
+    </properties>
+    <protocol>sftp</protocol>
+    <routingType>standardRouting</routingType>
+    <sessionTimeout>3</sessionTimeout>
+    <standardRoute>{{ outbound_node_name | default('Outbound_Node_Name') }}</standardRoute>
+    <status></status>
+</ftpAdapterDef>

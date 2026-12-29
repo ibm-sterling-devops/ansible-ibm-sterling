@@ -1,0 +1,9 @@
+---
+# sysPassphrase policy: 6 to 28 characters, at least one digit, one upper case, one lower case and one special symbol (!@#%),
+# and not more than 2 consecutive repeated characters
+seas_sys_passphrase_regex: '^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#%])(?!.*(.)\1\1).{6,28}$'
+
+# admin password, keystore and truststore passphrase policy: at least 8 characters, at least one digit, one upper case,
+# one lower case and one special symbol (!@#%)
+seas_store_passphrase_regex: '^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#%]).{8,}$'
+

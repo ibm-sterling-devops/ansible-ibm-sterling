@@ -7,20 +7,26 @@
 
 - name: Config Engine on SSP
   ansible.builtin.include_tasks: 03_configure_engine.yml
-  when: ssp_cfg.engine.enabled
+  when: ssp_cfg.engine.name is defined and ssp_cfg.engine.name != ""
 
 - name: Config Connect:Direct on SSP
   ansible.builtin.include_tasks: 04_configure_cd.yml
-  when: ssp_cfg.cd.enabled
+  when: >
+    (ssp_cfg.cd is defined and (ssp_cfg.cd.adapter_name | default('') != '' or ssp_cfg.cd.netmap_name | default('') != '' or ssp_cfg.cd.policy_name | default('') != '')) or
+    (ssp_cfg.cd_b2bi is defined and (ssp_cfg.cd_b2bi.adapter_name | default('') != '' or ssp_cfg.cd_b2bi.netmap_name | default('') != '' or ssp_cfg.cd_b2bi.policy_name | default('') != ''))
 
 - name: Config SFTP on SSP
   ansible.builtin.include_tasks: 05_configure_sftp.yml
-  when: ssp_cfg.sftp.enabled
+  when: ssp_cfg.sftp is defined and (ssp_cfg.sftp.adapter_name | default('') != '' or ssp_cfg.sftp.netmap_name | default('') != '' or ssp_cfg.sftp.policy_name | default('') != '')
 
 - name: Config HTTP on SSP
   ansible.builtin.include_tasks: 06_configure_http.yml
-  when: ssp_cfg.http.enabled
+  when: ssp_cfg.http is defined and (ssp_cfg.http.adapter_name | default('') != '' or ssp_cfg.http.netmap_name | default('') != '' or ssp_cfg.http.policy_name | default('') != '')
 
-# - name: Config MyFg on SSP
-#   ansible.builtin.include_tasks: configure_myfg.yml
-#   when: ssp_config_myfg.enabled
+- name: Config myFG on SSP
+  ansible.builtin.include_tasks: 07_configure_myfg.yml
+  when: >
+    (ssp_cfg.myfg_http is defined and (ssp_cfg.myfg_http.adapter_name | default('') != '' or ssp_cfg.myfg_http.netmap_name | default('') != '' or ssp_cfg.myfg_http.policy_name | default('') != '')) or
+    (ssp_cfg.myfg_v2 is defined and (ssp_cfg.myfg_v2.adapter_name | default('') != '' or ssp_cfg.myfg_v2.netmap_name | default('') != '' or ssp_cfg.myfg_v2.policy_name | default('') != '')) or
+    (ssp_cfg.myfg_api is defined and (ssp_cfg.myfg_api.adapter_name | default('') != '' or ssp_cfg.myfg_api.netmap_name | default('') != '' or ssp_cfg.myfg_api.policy_name | default('') != '')) or
+    (ssp_cfg.myfg_sftp is defined and (ssp_cfg.myfg_sftp.adapter_name | default('') != '' or ssp_cfg.myfg_sftp.netmap_name | default('') != '' or ssp_cfg.myfg_sftp.policy_name | default('') != ''))

@@ -1,18 +1,24 @@
 ---
-- name: Define Facts C:D
+# Connect:Direct Standalone Adapter
+# -----------------------------------------------------------------------------
+- name: Define Facts C:D Standalone
   ansible.builtin.set_fact:
-    policy_name: "cd-passthru-policy"
-    netmap_name: "cd-netmap-01"
-    adapter_name: "cd-adapter-01"
-    adapter_listen_port: "25000"
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.cd.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.cd.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.cd.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.cd.adapter_listen_port | default('30130') }}"
+    cd_node_name: "{{ ssp_cfg.cd.cd_node_name | default(cd_nodename) | default('CDNODE01') }}"
+    cd_node_host: "{{ ssp_cfg.cd.cd_node_host | default('s0-ibm-connect-direct.' ~ cd_namespace ~ '.svc.cluster.local') }}"
+    cd_node_port: "{{ ssp_cfg.cd.cd_node_port | default('1364') }}"
 
-- name: Define Facts C:D (XML)
+- name: Define Facts C:D Standalone (XML)
   ansible.builtin.set_fact:
     policy_xml: "{{ lookup('template', 'cd-policy.xml.j2') }}"
     netmap_xml: "{{ lookup('template', 'cd-netmap.xml.j2') }}"
     adapter_xml: "{{ lookup('template', 'cd-adapter.xml.j2') }}"
 
-- name: Create Policy C:D
+- name: Create Policy C:D Standalone
   ansible.builtin.uri:
     url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
     method: POST
@@ -20,15 +26,15 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ policy_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
     return_content: true
   when:
-    - ssp_cfg.cd.policy
-    - "policy_name not in get_all_policies.content"
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
   register: cd_plc_cout
 
-- name: Create Netmap C:D
+- name: Create Netmap C:D Standalone
   ansible.builtin.uri:
     url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
     method: POST
@@ -36,14 +42,15 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ netmap_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
+    return_content: true
   when:
-    - ssp_cfg.cd.netmap
-    - "netmap_name not in get_all_netmaps.content"
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
   register: cd_np_cout
 
-- name: Create Adapter C:D
+- name: Create Adapter C:D Standalone
   ansible.builtin.uri:
     url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
     method: POST
@@ -51,9 +58,77 @@
       X-Authentication: "{{ session_token }}"
       Content-Type: "application/xml"
     body: "{{ adapter_xml }}"
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
+    return_content: true
   when:
-    - ssp_cfg.cd.adapter
-    - "adapter_name not in get_all_adapters.content"
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
   register: cd_adp_cout
+
+# Connect:Direct B2Bi Adapter (CDSA)
+# -----------------------------------------------------------------------------
+- name: Define Facts C:D B2Bi
+  ansible.builtin.set_fact:
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.cd_b2bi.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.cd_b2bi.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.cd_b2bi.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.cd_b2bi.adapter_listen_port | default('30131') }}"
+    cd_node_name: "{{ ssp_cfg.cd_b2bi.cd_node_name | default('CDSA_NODE') }}"
+    cd_node_host: "{{ ssp_cfg.cd_b2bi.cd_node_host | default('s0-ibm-b2bi-asi-backend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    cd_node_port: "{{ ssp_cfg.cd_b2bi.cd_node_port | default('30301') }}"
+
+- name: Define Facts C:D B2Bi (XML)
+  ansible.builtin.set_fact:
+    policy_xml: "{{ lookup('template', 'cd-policy.xml.j2') }}"
+    netmap_xml: "{{ lookup('template', 'cd-netmap.xml.j2') }}"
+    adapter_xml: "{{ lookup('template', 'cd-adapter.xml.j2') }}"
+
+- name: Create Policy C:D B2Bi
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ policy_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
+  register: cd_b2bi_plc_cout
+
+- name: Create Netmap C:D B2Bi
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ netmap_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
+  register: cd_b2bi_np_cout
+
+- name: Create Adapter C:D B2Bi
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ adapter_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
+  register: cd_b2bi_adp_cout

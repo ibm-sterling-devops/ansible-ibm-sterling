@@ -1,0 +1,24 @@
+<netmapDef>
+    <description>HTTP Netmap</description>
+    <inboundNodes>
+        <inboundNodeDef>
+            <description>Inbound</description>
+            <logLevel>DEBUG</logLevel>
+            <name>Inbound</name>
+            <peerAddressPattern>*</peerAddressPattern>
+            <policyId>{{ policy_name }}</policyId>
+        </inboundNodeDef>
+    </inboundNodes>
+    <name>{{ netmap_name }}</name>
+    <outboundNodes>
+        <outboundNodeDef>
+            <description>{{ outbound_node_name | default('Outbound_Node_Name') }}</description>
+            <logLevel>DEBUG</logLevel>
+            <name>{{ outbound_node_name | default('Outbound_Node_Name') }}</name>
+            <validDestination>{{ outbound_host | default('10.20.30.40') }}</validDestination>
+            <validDestinationPort>{{ outbound_port | default('8080') }}</validDestinationPort>
+        </outboundNodeDef>
+    </outboundNodes>
+    <protocol>http</protocol>
+    <status></status>
+</netmapDef>

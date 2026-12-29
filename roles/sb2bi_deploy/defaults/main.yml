@@ -9,24 +9,27 @@ si_action: "{{ lookup('env', 'SI_ACTION') | default('install', true) }}"
 
 # Configure Sterling B2Bi instance
 # -----------------------------------------------------------------------------------------------------------------
-si_instanceid: "{{ lookup('env', 'SI_INSTANCEID') }}"
+si_instance: "{{ lookup('env', 'SI_INSTANCE') | default(SI_INSTANCE | default(''), true) }}"
+si_instanceid: "{{ lookup('env', 'SI_INSTANCEID') | default(SI_INSTANCEID | default(si_instance), true) }}"
 
 env_db2_namespace: "{{ lookup('env', 'DB2_NAMESPACE') }}"
 env_mq_namespace: "{{ lookup('env', 'MQ_NAMESPACE') | trim }}"
 
-si_version: "{{ lookup('env', 'SI_VERSION') | default('6.2.2.0', true) }}"
+si_version: "{{ lookup('env', 'SI_VERSION') | default('6.2.2.2_1', true) }}"
 
 si_licensetype: "{{ lookup('env', 'SI_LICENSETYPE') | default('non-prod', true) }}" # prod or no-prod
 si_system_passphrase: "{{ lookup('env', 'SI_SYSTEM_PASSPHRASE') | default('passw0rd', true) }}"
 
 si_skip_helm: "{{ lookup('env', 'SI_SKIP_HELM') | default(false, true) }}"
 
-si_dbvendor: "{{ lookup('env', 'SI_DBVENDOR') }}"
-si_dbhost: "{{ lookup('env', 'SI_DBHOST') }}"
-si_dbport: "{{ lookup('env', 'SI_DBPORT') }}"
-si_dbname: "{{ lookup('env', 'SI_DBNAME') }}"
-si_dbuser: "{{ lookup('env', 'SI_DBUSER') }}"
-si_dbpassword: "{{ lookup('env', 'SI_DBPASSWORD') }}"
+si_db2operator: "{{ lookup('env', 'SI_DB2OPERATOR') | default(SI_DB2OPERATOR | default(false), true) | bool }}"
+
+si_dbvendor: "{{ lookup('env', 'SI_DBVENDOR') | default(SI_DBVENDOR | default(''), true) }}"
+si_dbhost: "{{ lookup('env', 'SI_DBHOST') | default(SI_DBHOST | default(''), true) }}"
+si_dbport: "{{ lookup('env', 'SI_DBPORT') | default(SI_DBPORT | default(50000), true) }}"
+si_dbname: "{{ lookup('env', 'SI_DBNAME') | default(SI_DBNAME | default(''), true) }}"
+si_dbuser: "{{ lookup('env', 'SI_DBUSER') | default(SI_DBUSER | default(''), true) }}"
+si_dbpassword: "{{ lookup('env', 'SI_DBPASSWORD') | default(SI_DBPASSWORD | default(''), true) }}"
 si_oracle_useservicename: "{{ lookup('env', 'SI_ORACLESERVICENAME') | default('false', true) }}"
 
 si_routedomain: "{{ lookup('env', 'SI_ROUTEDOMAIN') | default('company.com', true) }}"
@@ -66,6 +69,7 @@ si_env_debugmode: "{{ lookup('env', 'SI_ENV_DEBUGMODE') | default('false', true)
 
 si_itx_rs_enabled: "{{ lookup('env', 'SI_ITX_RS_ENABLED') | default('false', true) }}"
 si_itxa_enabled: "{{ lookup('env', 'SI_ITXA_ENABLED') | default('false', true) }}"
+si_identity_service_enabled: "{{ lookup('env', 'SI_IDENTITY_SERVICE_ENABLED') | default('false', true) }}"
 
 # Defaults for B2Bi instances.
 # -----------------------------------------------------------------------------
@@ -81,10 +85,13 @@ si_jms_secret: si-jms-secret
 si_liberty_secret: si-liberty-secret
 si_itx_rs_secret: si-itx-rs-secret
 si_itxa_secret: si-itxa-secret
+si_values_secret: si-helm-values
 
 db2_namespace: ""
 db2_secret: mydb2-secret
 db2_id: mydb2
+db2_instance_name: "{{ lookup('env', 'DB2_INSTANCE_NAME') | default('db2inst1', true) }}"
+db2_instance_secret: "{{ lookup('env', 'DB2_INSTANCE_SECRET') | default('db2-instance-secret', true) }}"
 
 mq_namespace: ""
 mq_secret: mymq-secret
@@ -100,8 +107,6 @@ compatibility_matrix:
   6.2.2.2_1:
     helm_version: "3.2.5"
     ocp_min_version: "4.19"
-    k8s_min_version: "1.34"
-    k8s_max_version: "1.37"
     image_tag: "6.2.2.2_1"
     customizationInit:
       image:
@@ -124,8 +129,6 @@ compatibility_matrix:
   6.2.2.2:
     helm_version: "3.2.4"
     ocp_min_version: "4.19"
-    k8s_min_version: "1.34"
-    k8s_max_version: "1.37"
     image_tag: "6.2.2.2"
     customizationInit:
       image:
@@ -148,8 +151,6 @@ compatibility_matrix:
   6.2.2.1_1:
     helm_version: "3.2.3"
     ocp_min_version: "4.19"
-    k8s_min_version: "1.33"
-    k8s_max_version: "1.36"
     image_tag: "6.2.2.1_1"
     customizationInit:
       image:
@@ -172,8 +173,6 @@ compatibility_matrix:
   6.2.2.1:
     helm_version: "3.2.2"
     ocp_min_version: "4.18"
-    k8s_min_version: "1.33"
-    k8s_max_version: "1.36"
     image_tag: "6.2.2.1"
     customizationInit:
       image:
@@ -196,8 +195,6 @@ compatibility_matrix:
   6.2.2.0:
     helm_version: "3.2.0"
     ocp_min_version: "4.16"
-    k8s_min_version: "1.31"
-    k8s_max_version: "1.34"
     image_tag: "6.2.2.0"
     customizationInit:
       image:
@@ -219,6 +216,9 @@ compatibility_matrix:
         tag: '1.1.69'
 
 
+
+storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default(STORAGE_CLASS_RWO | default(''), true) }}"
+storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default(STORAGE_CLASS_RWX | default(''), true) }}"
 
 # Storage Class Matrix - definition by Cloud Provider
 # -----------------------------------------------------------------------------

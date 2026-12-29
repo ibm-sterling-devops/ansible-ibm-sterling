@@ -12,23 +12,95 @@ ssp_service: "s0-ibm-ssp-engine"
 ssp_cm_namespace: "ibm-ssp-{{ ssp_instanceid }}-cm"
 ssp_cm_route: "s0-ibm-ssp-cm"
 
-my_workdir: /tmp
+si_namespace: "{{ lookup('env', 'SI_NAMESPACE') | default('sterling-b2bi-dev01-app', true) }}"
+cd_namespace: "{{ lookup('env', 'CD_NAMESPACE') | default('sterling-cdnode01-dev01', true) }}"
+cd_nodename: "{{ lookup('env', 'CD_NODENAME') | default('CDNODE01', true) }}"
+
+ssp_engine_name: "ssp-engine-01"
 
 ssp_cfg:
   engine:
-    enabled: true
+    name: "{{ ssp_engine_name }}"
+    description: "SSP Engine Demo"
+
   cd:
-    enabled: true
-    policy: true
-    netmap: true
-    adapter: true
+    adapter_type: "cd"
+    policy_name: "cd-passthru-policy"
+    netmap_name: "cd-netmap-01"
+    adapter_name: "cd-adapter-01"
+    adapter_listen_port: "30130"
+    cd_node_name: "{{ cd_nodename }}"
+    cd_node_host: "s0-ibm-connect-direct.{{ cd_namespace }}.svc.cluster.local"
+    cd_node_port: "1364"
+
+  cd_b2bi:
+    adapter_type: "cd"
+    policy_name: "cd-b2bi-policy-01"
+    netmap_name: "cd-b2bi-netmap-01"
+    adapter_name: "cd-b2bi-adapter-01"
+    adapter_listen_port: "30131"
+    cd_node_name: "CDSA_NODE"
+    cd_node_host: "s0-ibm-b2bi-asi-backend.{{ si_namespace }}.svc.cluster.local"
+    cd_node_port: "30301"
+
   sftp:
-    enabled: true
-    policy: true
-    netmap: false
-    adapter: false
+    adapter_type: "sftp"
+    policy_name: "sftp-policy-01"
+    netmap_name: "sftp-netmap-01"
+    adapter_name: "sftp-adapter-01"
+    adapter_listen_port: "30120"
+    sftp_node_name: "B2BI_SFTP_NODE"
+    sftp_node_host: "s0-ibm-b2bi-asi-backend.{{ si_namespace }}.svc.cluster.local"
+    sftp_node_port: "30302"
+    sftp_ssh_config_name: "defSshConfig"
+
   http:
-    enabled: true
-    policy: true
-    netmap: false
-    adapter: false
+    adapter_type: "http"
+    policy_name: "http-policy-01"
+    netmap_name: "http-netmap-01"
+    adapter_name: "http-adapter-01"
+    adapter_listen_port: "30140"
+    http_node_name: "B2BI_ASI_HTTP_NODE"
+    http_node_host: "s0-ibm-b2bi-asi-frontend.{{ si_namespace }}.svc.cluster.local"
+    http_node_port: "35000"
+
+  myfg_http:
+    adapter_type: "http"
+    policy_name: "myfg-http-policy-01"
+    netmap_name: "myfg-http-netmap-01"
+    adapter_name: "sfg-adapter-01"
+    adapter_listen_port: "30140"
+    http_node_name: "B2BI_MYFG_HTTP_NODE"
+    http_node_host: "s0-ibm-b2bi-asi-frontend.{{ si_namespace }}.svc.cluster.local"
+    http_node_port: "35000"
+
+  myfg_v2:
+    adapter_type: "http"
+    policy_name: "myfg-v2-policy-01"
+    netmap_name: "myfg-v2-netmap-01"
+    adapter_name: "myfg-adapter-01"
+    adapter_listen_port: "30141"
+    http_node_name: "B2BI_MYFG_V2_NODE"
+    http_node_host: "s0-ibm-b2bi-api-frontend.{{ si_namespace }}.svc.cluster.local"
+    http_node_port: "35009"
+
+  myfg_api:
+    adapter_type: "http"
+    policy_name: "myfg-api-policy-01"
+    netmap_name: "myfg-api-netmap-01"
+    adapter_name: "restapi-adapter-01"
+    adapter_listen_port: "30142"
+    http_node_name: "B2BI_API_NODE"
+    http_node_host: "s0-ibm-b2bi-asi-frontend.{{ si_namespace }}.svc.cluster.local"
+    http_node_port: "35007"
+
+  myfg_sftp:
+    adapter_type: "sftp"
+    policy_name: "myfg-sftp-policy-01"
+    netmap_name: "myfg-sftp-netmap-01"
+    adapter_name: "myfg-sftp-adapter-01"
+    adapter_listen_port: "30121"
+    sftp_node_name: "B2BI_MYFG_SFTP_NODE"
+    sftp_node_host: "s0-ibm-b2bi-asi-backend.{{ si_namespace }}.svc.cluster.local"
+    sftp_node_port: "30302"
+    sftp_ssh_config_name: "defSshConfig"

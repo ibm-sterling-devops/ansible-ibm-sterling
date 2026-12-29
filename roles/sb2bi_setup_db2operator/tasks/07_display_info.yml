@@ -1,0 +1,73 @@
+---
+# Export connection facts for sb2bi_deploy and display deployment information
+
+- name: Get Db2 service information
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Service
+    namespace: "{{ db2_namespace }}"
+    label_selectors:
+      - "app={{ db2_instance_name }}"
+  register: db2_services
+
+- name: Get Db2 service details
+  vars:
+    engn_svcs: "{{ db2_services.resources | selectattr('metadata.name', 'search', 'engn-svc') | list }}"
+    nodeport_svcs: "{{ db2_services.resources | selectattr('spec.type', 'equalto', 'NodePort') | list }}"
+    selected_svc: "{{ (engn_svcs | first) if (engn_svcs | length > 0) else ((nodeport_svcs | first) if (nodeport_svcs | length > 0) else (db2_services.resources | first)) }}"
+  ansible.builtin.set_fact:
+    db2_service_name: "{{ selected_svc.metadata.name }}"
+    db2_service_host: "{{ selected_svc.metadata.name }}.{{ db2_namespace }}.svc.cluster.local"
+    db2_service_port: 50000
+  when: db2_services.resources | length > 0
+
+- name: Export Database Environment Variables and Facts for sb2bi_deploy
+  ansible.builtin.set_fact:
+    si_db2operator: true
+    SI_DB2OPERATOR: true
+    si_dbvendor: "DB2"
+    si_dbhost: "{{ db2_service_host }}"
+    si_dbport: "{{ db2_service_port | int }}"
+    si_dbname: "{{ db2_database_name | default('BLUDB') }}"
+    si_dbuser: "{{ db2_user | default('db2inst1') }}"
+    si_dbpassword: "{{ db2_instance_password | default(db2_password) }}"
+    SI_DBVENDOR: "DB2"
+    SI_DBHOST: "{{ db2_service_host }}"
+    SI_DBPORT: "{{ db2_service_port | int }}"
+    SI_DBNAME: "{{ db2_database_name | default('BLUDB') }}"
+    SI_DBUSER: "{{ db2_user | default('db2inst1') }}"
+    SI_DBPASSWORD: "{{ db2_instance_password | default(db2_password) }}"
+
+- name: Display Db2 deployment information
+  ansible.builtin.debug:
+    msg:
+      - "=========================================="
+      - "IBM Db2 Instance Deployment Complete!"
+      - "=========================================="
+      - ""
+      - "Instance Details:"
+      - "  Name: {{ db2_instance_name }}"
+      - "  Namespace: {{ db2_namespace }}"
+      - "  Version: {{ db2_version }}"
+      - ""
+      - "Connection Information:"
+      - "  Service: {{ db2_service_name | default('N/A') }}"
+      - "  Port: {{ db2_service_port | default('50000') }}"
+      - "  Pod: {{ db2_pod_name }}"
+      - ""
+      - "Database:"
+      - "  Name: {{ db2_database_name }}"
+      - ""
+      - "Credentials:"
+      - "  Instance User: db2inst1"
+      - "  Instance Password: (stored in secret {{ db2_instance_secret }})"
+      - ""
+      - "To connect from within the cluster:"
+      - "  kubectl exec -it {{ db2_pod_name }} -n {{ db2_namespace }} -- su - db2inst1"
+      - ""
+      - "To connect to the database:"
+      - "  kubectl exec -it {{ db2_pod_name }} -n {{ db2_namespace }} -- su - db2inst1 -c 'db2 connect to {{ db2_database_name }}'"
+      - ""
+      - "=========================================="
+
+# Made with Bob

@@ -13,12 +13,45 @@
   ansible.builtin.set_fact:
     my_storage_list: "{{ lookup_storageclasses.resources | map(attribute='metadata.name') | list }}"
 
-# 2. Dynamic Provisioning
+# 2. Storage classes manually specified (STORAGE_CLASS_RWO and STORAGE_CLASS_RWX)
+# -----------------------------------------------------------------------------
+- name: Check if storage classes are manually specified
+  ansible.builtin.set_fact:
+    custom_sc_rwo: "{{ storage_class_rwo }}"
+    custom_sc_rwx: "{{ storage_class_rwx }}"
+  when:
+    - storage_class_rwo != ""
+    - storage_class_rwx != ""
+
+- name: Validate manually specified storage classes exist in cluster
+  ansible.builtin.assert:
+    that:
+      - custom_sc_rwo in my_storage_list
+      - custom_sc_rwx in my_storage_list
+    fail_msg: |
+      One or more manually specified storage classes do not exist in the cluster.
+      Specified RWO: {{ custom_sc_rwo }}
+      Specified RWX: {{ custom_sc_rwx }}
+      Available storage classes: {{ my_storage_list | join(', ') }}
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+- name: Create storage_class_matrix with manual specification
+  ansible.builtin.set_fact:
+    storage_class_matrix: "{{ storage_class_matrix | combine({'custom': {'rwo': custom_sc_rwo, 'rwx': custom_sc_rwx, 'rwx_nogid': custom_sc_rwx, 'rom': '', 'rwop': ''}}) }}"
+    my_storage_class: "custom"
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+# 3. Dynamic Provisioning (auto-detect if not manually specified)
 # -----------------------------------------------------------------------------
 - name: Check for IBM Cloud StorageClass
   ansible.builtin.set_fact:
     my_storage_class: "ibmcloud"
   when:
+    - my_storage_class is not defined
     - "'ibmc-file-gold' in my_storage_list"
 
 - name: Check for Redhat StorageClass
@@ -77,16 +110,24 @@
     - my_storage_class is not defined
     - ssp_cm_storage_class is defined
 
-# 2. Non-Dynamic Provisioning
+# 4. Non-Dynamic Provisioning
 # -----------------------------------------------------------------------------
 - name: Assert that storage class has been defined
   ansible.builtin.assert:
     that: my_storage_class is defined and my_storage_class != ""
-    fail_msg: "my_storage_class must be defined"
+    fail_msg: "my_storage_class must be defined. Please set STORAGE_CLASS_RWO and STORAGE_CLASS_RWX environment variables."
 
-# 3. Set Storage Class
+# 5. Set Storage Class
 # -----------------------------------------------------------------------------
 - name: Set Storage Class
   ansible.builtin.set_fact:
     ssp_cm_use_dynamic_provisioning: true
     ssp_cm_storage_class: "{{ my_storage_class }}"
+
+- name: Display SSP CM storage class configuration
+  ansible.builtin.debug:
+    msg:
+      - "SSP CM Storage Configuration:"
+      - "  Provider key: {{ ssp_cm_storage_class }}"
+      - "  StorageClass (RWO): {{ storage_class_matrix[ssp_cm_storage_class].rwo }}"
+      - "  StorageClass (RWX): {{ storage_class_matrix[ssp_cm_storage_class].rwx }}"

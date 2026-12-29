@@ -1,0 +1,126 @@
+---
+apiVersion: db2u.databases.ibm.com/v1
+kind: Db2uInstance
+metadata:
+  name: {{ db2_instance_name }}
+  namespace: {{ db2_namespace }}
+  labels:
+    app.kubernetes.io/name: db2
+    app.kubernetes.io/instance: {{ db2_instance_name }}
+    app.kubernetes.io/managed-by: ansible
+spec:
+  license:
+    accept: true
+{% if db2_license_key is defined and db2_license_key != '' %}
+    value: {{ db2_license_key }}
+{% endif %}
+  nodes: 1
+{% if db2_nfs_idmap_workers | bool %}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: {{ db2_nfs_idmap_node_label_key }}
+                operator: In
+                values:
+                  - "true"
+{% endif %}
+  version: {{ db2_version }}
+  account:
+    imagePullSecrets:
+      - {{ db2_registry_secret }}
+    securityConfig:
+      privilegedSysctlInit: true
+  podTemplate:
+    db2u:
+      resource:
+        db2u:
+          requests:
+            cpu: "{{ db2_cpu }}"
+            memory: {{ db2_memory }}
+          limits:
+            cpu: "{{ db2_cpu }}"
+            memory: {{ db2_memory }}
+  environment:
+    dbType: {{ db2_db_type }}
+    databases:
+      - name: {{ db2_database_name }}
+        dbConfig:
+          LOGFILSIZ: "{{ db2_log_file_size }}"
+          LOGPRIMARY: "{{ db2_log_primary }}"
+          LOGSECOND: "{{ db2_log_secondary }}"
+          CATALOGCACHE_SZ: "300"
+          UTIL_HEAP_SZ: "AUTOMATIC"
+          CHNGPGS_THRESH: "80"
+          LOCKTIMEOUT: "300"
+          STMTHEAP: "20000"
+          LOGBUFSZ: "1024"
+          CUR_COMMIT: "ON"
+          AUTO_REVAL: "DEFERRED"
+          DEC_TO_CHAR_FMT: "NEW"
+          DFT_QUERYOPT: "5"
+          DFT_TABLE_ORG: "ROW"
+        settings:
+          codeset: UTF-8
+    instance:
+      dbmConfig:
+        svcename: "50000"
+      registry:
+        DB2_4K_DEVICE_SUPPORT: "ON"
+        DB2_ATS_ENABLE: "NO"
+        DB2_DISPATCHER_PEEKTIMEOUT: "2"
+        DB2_OBJECT_STORAGE_SETTINGS: "OFF"
+        DB2_PARALLEL_IO: "ON"
+        DB2_SKIPDELETED: "ON"
+        DB2_SKIPINSERTED: "ON"
+        DB2_USE_ALTERNATE_PAGE_CLEANING: "ON"
+        DB2_EVALUNCOMMITTED: "ON"
+        DB2LOCK_TO_RB: "STATEMENT"
+        DB2COMM: "TCPIP"
+  storage:
+    - name: meta
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: {{ db2_meta_storage_size }}
+        storageClassName: {{ db2_storage_class_rwx }}
+    - name: data
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: {{ db2_data_storage_size }}
+        storageClassName: {{ db2_storage_class_rwo }}
+    - name: backup
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: {{ db2_backup_storage_size }}
+        storageClassName: {{ db2_storage_class_rwx }}
+    - name: archivelogs
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: {{ db2_logs_storage_size }}
+        storageClassName: {{ db2_storage_class_rwx }}
+    - name: tempts
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: {{ db2_temp_storage_size }}
+        storageClassName: {{ db2_storage_class_rwo }}

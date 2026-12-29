@@ -1,11 +1,10 @@
 ---
 # Provide intelligent storage class selection to minimize required user knowledge
 
-# 1. Lookup storage class availabiity
+# 1. Lookup storage class availability
 # -----------------------------------------------------------------------------
 - name: Lookup Storage classes
   kubernetes.core.k8s_info:
-    #    api_version: storage.k8s.io/v1
     kind: StorageClass
   register: lookup_storageclasses
 
@@ -13,12 +12,43 @@
   ansible.builtin.set_fact:
     my_storage_list: "{{ lookup_storageclasses.resources | map(attribute='metadata.name') | list }}"
 
-# 2. Dynamic Provisioning
+- name: Check if storage classes are manually specified
+  ansible.builtin.set_fact:
+    custom_sc_rwo: "{{ storage_class_rwo | default(STORAGE_CLASS_RWO | default('')) }}"
+    custom_sc_rwx: "{{ storage_class_rwx | default(STORAGE_CLASS_RWX | default('')) }}"
+  when:
+    - (storage_class_rwo is defined and storage_class_rwo != "") or (STORAGE_CLASS_RWO is defined and STORAGE_CLASS_RWO != "")
+    - (storage_class_rwx is defined and storage_class_rwx != "") or (STORAGE_CLASS_RWX is defined and STORAGE_CLASS_RWX != "")
+
+- name: Validate manually specified storage classes exist in cluster
+  ansible.builtin.assert:
+    that:
+      - custom_sc_rwo in my_storage_list
+      - custom_sc_rwx in my_storage_list
+    fail_msg: |
+      One or more manually specified storage classes do not exist in the cluster.
+      Specified RWO: {{ custom_sc_rwo }}
+      Specified RWX: {{ custom_sc_rwx }}
+      Available storage classes: {{ my_storage_list | join(', ') }}
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+- name: Create storage_class_matrix with manual specification
+  ansible.builtin.set_fact:
+    storage_class_matrix: "{{ storage_class_matrix | combine({'custom': {'rwo': custom_sc_rwo, 'rwx': custom_sc_rwx, 'rwx_nogid': custom_sc_rwx, 'rom': '', 'rwop': ''}}) }}"
+    my_storage_class: "custom"
+  when:
+    - custom_sc_rwo is defined and custom_sc_rwo != ""
+    - custom_sc_rwx is defined and custom_sc_rwx != ""
+
+# 2. Dynamic Provisioning (Auto-detect if not manually specified)
 # -----------------------------------------------------------------------------
 - name: Check for IBM Cloud StorageClass
   ansible.builtin.set_fact:
     my_storage_class: "ibmcloud"
   when:
+    - my_storage_class is not defined
     - "'ibmc-file-gold' in my_storage_list"
 
 - name: Check for Redhat StorageClass
@@ -65,24 +95,27 @@
 
 - name: Check for IBM Fyre StorageClass 2
   ansible.builtin.set_fact:
-    my_storage_class: "ibm-fyre1"
+    my_storage_class: "ibm-fyre2"
   when:
     - my_storage_class is not defined
     - "'ocs-external-storagecluster-cephfs' in my_storage_list"
 
-# 2. Non-Dynamic Provisioning
-# -----------------------------------------------------------------------------
-# Using pre-created Persistent Volume
-# Create Persistent volume using NFS server
-# Using pre-created Persistent Volume Claim (PVC)
-# https://www.ibm.com/docs/en/connect-direct/6.3.0?topic=software-installing#concept_swd_dcn_lkb
-
 - name: Assert that storage class has been defined
   ansible.builtin.assert:
     that: my_storage_class is defined and my_storage_class != ""
-    fail_msg: "my_storage_class must be defined"
+    fail_msg: "Could not auto-detect storage class. Please set STORAGE_CLASS_RWO and STORAGE_CLASS_RWX environment variables."
 
-- name: Check for Azure StorageClass
+- name: Set MQ storage class
   ansible.builtin.set_fact:
     mq_use_dynamic_provisioning: true
     mq_storage_class: "{{ my_storage_class }}"
+    mq_storage_class_rwo: "{{ storage_class_matrix[my_storage_class].rwo }}"
+
+- name: Display MQ storage class configuration
+  ansible.builtin.debug:
+    msg:
+      - "MQ Storage Configuration:"
+      - "  Provider key: {{ mq_storage_class }}"
+      - "  StorageClass (RWO): {{ mq_storage_class_rwo }}"
+
+# Made with Bob

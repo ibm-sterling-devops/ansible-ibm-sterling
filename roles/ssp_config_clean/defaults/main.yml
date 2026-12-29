@@ -1,0 +1,53 @@
+---
+ssp_cm_url: "{{ lookup('env', 'SSP_CM_URL') }}"
+
+ssp_instanceid: "{{ lookup('env', 'SSP_INSTANCEID') | default('dev01', true) }}"
+ssp_admin_user: "{{ lookup('env', 'SSP_ADMIN_USER') | default('admin', true) }}"
+ssp_admin_password: "{{ lookup('env', 'SSP_ADMIN_PASSWORD') | default('Password123!', true) }}"
+
+ssp_cm_namespace: "ibm-ssp-{{ ssp_instanceid }}-cm"
+ssp_cm_route: "s0-ibm-ssp-cm"
+
+ssp_engine_name: "ssp-engine-01"
+
+ssp_clean_cfg:
+  engine: true
+  adapters: true
+  netmaps: true
+  policies: true
+
+ssp_cfg:
+  engine:
+    name: "{{ ssp_engine_name }}"
+  cd:
+    policy_name: "cd-passthru-policy"
+    netmap_name: "cd-netmap-01"
+    adapter_name: "cd-adapter-01"
+  cd_b2bi:
+    policy_name: "cd-b2bi-policy-01"
+    netmap_name: "cd-b2bi-netmap-01"
+    adapter_name: "cd-b2bi-adapter-01"
+  sftp:
+    policy_name: "sftp-policy-01"
+    netmap_name: "sftp-netmap-01"
+    adapter_name: "sftp-adapter-01"
+  http:
+    policy_name: "http-policy-01"
+    netmap_name: "http-netmap-01"
+    adapter_name: "http-adapter-01"
+  myfg_http:
+    policy_name: "myfg-http-policy-01"
+    netmap_name: "myfg-http-netmap-01"
+    adapter_name: "sfg-adapter-01"
+  myfg_v2:
+    policy_name: "myfg-v2-policy-01"
+    netmap_name: "myfg-v2-netmap-01"
+    adapter_name: "myfg-adapter-01"
+  myfg_api:
+    policy_name: "myfg-api-policy-01"
+    netmap_name: "myfg-api-netmap-01"
+    adapter_name: "restapi-adapter-01"
+  myfg_sftp:
+    policy_name: "myfg-sftp-policy-01"
+    netmap_name: "myfg-sftp-netmap-01"
+    adapter_name: "myfg-sftp-adapter-01"

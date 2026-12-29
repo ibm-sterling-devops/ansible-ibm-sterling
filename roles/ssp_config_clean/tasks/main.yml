@@ -1,0 +1,22 @@
+---
+- name: Lookup SSP CM URL from container
+  ansible.builtin.include_tasks: 01_lookup_ssp_container.yml
+
+- name: Create Session Token and Retrieve Existing Objects
+  ansible.builtin.include_tasks: 02_create_session.yml
+
+- name: Delete Engine from SSP
+  ansible.builtin.include_tasks: 03_delete_engine.yml
+  when: ssp_clean_cfg.engine | default(true) | bool
+
+- name: Delete Adapters from SSP
+  ansible.builtin.include_tasks: 04_delete_adapters.yml
+  when: ssp_clean_cfg.adapters | default(true) | bool
+
+- name: Delete Netmaps from SSP
+  ansible.builtin.include_tasks: 05_delete_netmaps.yml
+  when: ssp_clean_cfg.netmaps | default(true) | bool
+
+- name: Delete Policies from SSP
+  ansible.builtin.include_tasks: 06_delete_policies.yml
+  when: ssp_clean_cfg.policies | default(true) | bool

@@ -19,3 +19,6 @@ Environment variables for this role:
 | SSP_KEYCERT_ENCRYPT_PASSPHRASE      | Change1t@       | No       | Encryption passphrase for keys and certificates  |
 | SSP_CUSTOM_KEYCERT_PASSPHRASE       | Change1t@       | No       | Custom keystore passphrase for SSP application  |
 | SSP_TIMEZONE                        | America/New_York| No       | Timezone for SSP application                    |
+| STORAGE_CLASS_RWO                   | N/A             | No       | RWO storage class. Must be set together with STORAGE_CLASS_RWX, otherwise it is auto-detected |
+| STORAGE_CLASS_RWX                   | N/A             | No       | RWX storage class. Must be set together with STORAGE_CLASS_RWO, otherwise it is auto-detected |
+

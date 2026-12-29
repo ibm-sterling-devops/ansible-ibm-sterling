@@ -1434,8 +1434,8 @@ as4Service:
         host: "{{ si_helm_values.as4Service.as4informational.ingress.internal.host }}"
 
 identityService:
-  enabled: true
-  license: true
+  enabled: {{ si_identity_service_enabled | default(false) | bool | lower }}
+  license: {{ si_identity_service_enabled | default(false) | bool | lower }}
   replicaCount: 1
   image:
     repository: "cp.icr.io/cp/ibm-b2bi/b2bi-identityservice"
@@ -1450,7 +1450,9 @@ identityService:
   service:
     type: ClusterIP
     externalPort: 443
-    externalIP:
+    externalIP: ""
+    loadBalancerIP: ""
+    nodePort: 0
   ingress:
     enabled: true
     host: "{{ si_helm_values.identityService.ingress.internal.host }}"
@@ -1458,13 +1460,13 @@ identityService:
     server:
       ssl:
         enabled: true
-        tlsSecretName:
+        tlsSecretName: ""
     # Name of Client secret which contains client id and client secret.
     clientSecret: "identity-client-secret"
     # Database configuration
-    dbVendor: {{ si_dbvendor }}
-    dbHost: {{ si_dbhost }}
+    dbVendor: "{{ si_dbvendor | default('') }}"
+    dbHost: "{{ si_dbhost | default('') }}"
     dbPort: {{ si_dbport }}
-    dbData: {{ si_dbname }}
-    dbDrivers: {{ si_dbdrivers }}
-    dbSecret: {{ si_db_secret }}
+    dbData: "{{ si_dbname | default('') }}"
+    dbDrivers: "{{ si_dbdrivers | default('') }}"
+    dbSecret: "{{ si_db_secret | default('') }}"

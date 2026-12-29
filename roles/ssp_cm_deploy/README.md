@@ -26,3 +26,6 @@ Environment variables for this role:
 | SSP_CMSERVERCERT_PASSWORD           | Passw0rd@       | No       | Password for CM server certificate             |
 | SSP_WEBCERT_PASSWORD                | Passw0rd@       | No       | Password for web certificate                   |
 | SSP_EXPORTEDCERT_PASSWORD           | Passw0rd@       | No       | Password for exported certificate             |
+| STORAGE_CLASS_RWO                   | N/A             | No       | RWO storage class. Must be set together with STORAGE_CLASS_RWX, otherwise it is auto-detected |
+| STORAGE_CLASS_RWX                   | N/A             | No       | RWX storage class. Must be set together with STORAGE_CLASS_RWO, otherwise it is auto-detected |
+

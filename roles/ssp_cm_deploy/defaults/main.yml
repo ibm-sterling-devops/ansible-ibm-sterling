@@ -10,7 +10,7 @@ ssp_cm_action: "{{ lookup('env', 'SSP_ACTION') | default('install', true) }}"
 # Configure SSP instance
 # -----------------------------------------------------------------------------------------------------------------
 ssp_cm_instanceid: "{{ lookup('env', 'SSP_INSTANCEID') }}"
-ssp_cm_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.1.2-iFix02-2026-05-25', true) }}"
+ssp_cm_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.2.0-iFix00-2026-09-10', true) }}"
 
 ssp_cm_license_type: "{{ lookup('env', 'SSP_LICENSETYPE') | default('non-prod', true) }}" # prod or no-prod
 ssp_sys_passphrase: "{{ lookup('env', 'SSP_SYS_PASSPHRASE') | default('Password123!', true) }}"
@@ -33,6 +33,8 @@ ssp_cm_skip_helm: "{{ lookup('env', 'SSP_SKIP_HELM') | default(false, true) }}"
 # Storage
 # -----------------------------------------------------------------------------
 ssp_cm_storage_class: "{{ lookup('env', 'SSP_CM_STORAGE_CLASS') }}"
+storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default(STORAGE_CLASS_RWO | default(''), true) }}"
+storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default(STORAGE_CLASS_RWX | default(''), true) }}"
 
 # Others
 # -----------------------------------------------------------------------------

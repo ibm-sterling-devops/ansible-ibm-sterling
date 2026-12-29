@@ -1,0 +1,67 @@
+---
+- name: Define Adapters to Clean
+  ansible.builtin.set_fact:
+    adapters_to_clean:
+      - name: "{{ ssp_cfg.myfg_http.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_v2.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_api.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_sftp.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.http.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.sftp.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.cd_b2bi.adapter_name | default('') }}"
+      - name: "{{ ssp_cfg.cd.adapter_name | default('') }}"
+
+- name: Get Adapter Definitions (JSON)
+  ansible.builtin.uri:
+    url: "https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/api/adapter/{{ item.name }}"
+    method: GET
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Accept: "application/json"
+    status_code: [200, 404]
+    validate_certs: false
+    return_content: true
+  loop: "{{ adapters_to_clean }}"
+  when:
+    - ssp_clean_cfg.adapters | default(true) | bool
+    - item.name is defined and item.name != ""
+    - item.name in (get_all_adapters.content | default(''))
+  register: get_adapter_json_res
+  failed_when: false
+
+- name: Disassociate Engine from Adapters (JSON API)
+  ansible.builtin.uri:
+    url: "https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/api/adapter/"
+    method: PUT
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/json"
+    body: "{{ item.json | combine({'engines': []}) | to_json }}"
+    body_format: json
+    status_code: [200, 204]
+    validate_certs: false
+    return_content: true
+  loop: "{{ get_adapter_json_res.results | default([]) }}"
+  when:
+    - item.skipped is not defined or not item.skipped
+    - item.status is defined and item.status == 200
+    - item.json is defined
+    - item.json.engines is defined and (item.json.engines | length > 0)
+  register: disassociate_adapter_res
+  failed_when: false
+
+- name: Delete Adapters
+  ansible.builtin.uri:
+    url: "https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/deleteAdapter/{{ item.name }}"
+    method: DELETE
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204, 404]
+    validate_certs: false
+    return_content: true
+  loop: "{{ adapters_to_clean }}"
+  when:
+    - ssp_clean_cfg.adapters | default(true) | bool
+    - item.name is defined and item.name != ""
+    - item.name in (get_all_adapters.content | default(''))
+  register: delete_adapter_res

@@ -1,0 +1,72 @@
+---
+# Poll Db2uInstance and heal restore_morph sqllib permissions if needed
+
+- name: Poll Db2uInstance readiness and heal permissions
+  when: not (db2_is_ready | default(false) | bool)
+  block:
+    - name: "Poll iteration {{ poll_iteration }}/30 - Check Db2uInstance state"
+      kubernetes.core.k8s_info:
+        api_version: db2u.databases.ibm.com/v1
+        kind: Db2uInstance
+        name: "{{ db2_instance_name }}"
+        namespace: "{{ db2_namespace }}"
+      register: _db2_inst_info
+
+    - name: Set db2_is_ready fact
+      ansible.builtin.set_fact:
+        db2_is_ready: "{{ _db2_inst_info.resources[0].status.state == 'Ready' }}"
+      when:
+        - _db2_inst_info.resources is defined
+        - _db2_inst_info.resources | length > 0
+        - _db2_inst_info.resources[0].status is defined
+        - _db2_inst_info.resources[0].status.state is defined
+
+    - name: Display current Db2 instance state
+      ansible.builtin.debug:
+        msg: "Iteration {{ poll_iteration }}/30 - Db2 Instance '{{ db2_instance_name }}' state: {{ _db2_inst_info.resources[0].status.state | default('Initializing') if (_db2_inst_info.resources is defined and _db2_inst_info.resources | length > 0 and _db2_inst_info.resources[0].status is defined) else 'Pending' }}"
+
+    - name: Check and heal restore_morph sqllib ownership on root_squash storage
+      when:
+        - db2_nfs_idmap_workers | bool
+        - not (db2_is_ready | default(false) | bool)
+      block:
+        - name: Check if Db2 pod is Running
+          kubernetes.core.k8s_info:
+            api_version: v1
+            kind: Pod
+            namespace: "{{ db2_namespace }}"
+            name: "c-{{ db2_instance_name }}-db2u-0"
+          register: _db2_pod_check
+
+        - name: Fix UID 99 file permissions in sqllib if pod is running
+          ansible.builtin.shell: >
+            oc exec -n {{ db2_namespace }} c-{{ db2_instance_name }}-db2u-0 -c db2u --
+            sudo find /mnt/blumeta0/home/{{ db2_user }}/sqllib -uid 99 -exec chown -h 500:1000 {} + 2>/dev/null || true
+          register: _fix_perms_res
+          changed_when: false
+          failed_when: false
+          when:
+            - _db2_pod_check.resources is defined
+            - _db2_pod_check.resources | length > 0
+            - _db2_pod_check.resources[0].status.phase == "Running"
+
+        - name: Ensure restore morph marker is present if Db2 engine is active
+          ansible.builtin.shell: >
+            oc exec -n {{ db2_namespace }} c-{{ db2_instance_name }}-db2u-0 -c db2u --
+            su - {{ db2_user }} -c 'if db2gcf -s 2>/dev/null | grep -q "Available"; then touch /mnt/blumeta0/db2/.lifecycle/.db2u_restore_morph_completed; fi' 2>/dev/null || true
+          register: _marker_res
+          changed_when: false
+          failed_when: false
+          when:
+            - _db2_pod_check.resources is defined
+            - _db2_pod_check.resources | length > 0
+            - _db2_pod_check.resources[0].status.phase == "Running"
+
+    - name: Wait 2 minutes before next check (iteration {{ poll_iteration }}/30)
+      ansible.builtin.pause:
+        seconds: 120
+      when:
+        - not (db2_is_ready | default(false) | bool)
+        - poll_iteration | int < 30
+
+# Made with Bob

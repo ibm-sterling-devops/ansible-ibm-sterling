@@ -1,0 +1,11 @@
+---
+# Main tasks file for db2_operator role
+# Installs IBM Operator Catalog and IBM Db2 Operator at cluster level
+
+- name: Check for required environment variables
+  ansible.builtin.include_tasks: 01_check_vars.yml
+
+- name: Install Db2 Operator
+  ansible.builtin.include_tasks: 02_install_operator.yml
+
+# Made with Bob

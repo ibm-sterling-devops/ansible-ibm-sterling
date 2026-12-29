@@ -2,7 +2,7 @@
     <encryptionLevel>false</encryptionLevel>
     <engines>
         <engine>
-            <engineName>ssp-engine-01</engineName>
+            <engineName>{{ engine_name | default('ssp-engine-01') }}</engineName>
             <psInName>local</psInName>
             <psOutName>local</psOutName>
             <eaPSName>local</eaPSName>
@@ -16,12 +16,12 @@
     <maxSessions>20</maxSessions>
     <name>{{ adapter_name }}</name>
     <netmap>{{ netmap_name }}</netmap>
-    <netmapKey>CDNODE01</netmapKey>
+    <netmapKey>{{ cd_node_name | default('CDNODE01') }}</netmapKey>
     <properties>
     </properties>
     <protocol>cd</protocol>
     <sessionTimeout>90</sessionTimeout>
-    <standardRoute>CDNODE01</standardRoute>
+    <standardRoute>{{ cd_node_name | default('CDNODE01') }}</standardRoute>
     <status></status>
     <urlRoutingType>standardRouting</urlRoutingType>
 </cdAdapterDef>

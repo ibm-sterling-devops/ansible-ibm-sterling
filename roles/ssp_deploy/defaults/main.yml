@@ -10,7 +10,7 @@ ssp_action: "{{ lookup('env', 'SSP_ACTION') | default('install', true) }}"
 # Configure SSP instance
 # -----------------------------------------------------------------------------------------------------------------
 ssp_instanceid: "{{ lookup('env', 'SSP_INSTANCEID') }}"
-ssp_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.1.2-iFix02-2026-05-25', true) }}"
+ssp_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.2.0-iFix00-2026-09-10', true) }}"
 
 ssp_license_type: "{{ lookup('env', 'SSP_LICENSE_TYPE') | default('non-prod', true) }}" # prod or no-prod
 ssp_image_repository: "{{ lookup('env', 'SSP_IMAGE_REPOSITORY') | default('cp.icr.io/cp/ibm-ssp-engine/ssp-engine-docker-image', true) }}"
@@ -28,6 +28,8 @@ ssp_skip_helm: "{{ lookup('env', 'SSP_SKIP_HELM') | default(false, true) }}"
 # Storage
 # -----------------------------------------------------------------------------
 ssp_storage_class: "{{ lookup('env', 'SSP_STORAGE_CLASS') }}"
+storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default(STORAGE_CLASS_RWO | default(''), true) }}"
+storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default(STORAGE_CLASS_RWX | default(''), true) }}"
 
 # Configure instance
 # -----------------------------------------------------------------------------

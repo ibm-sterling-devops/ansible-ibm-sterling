@@ -1,0 +1,8 @@
+---
+- name: Clean Sterling Secure Proxy Configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: ssp_config_clean

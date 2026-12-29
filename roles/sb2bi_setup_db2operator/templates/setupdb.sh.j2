@@ -1,0 +1,102 @@
+#!/bin/bash
+
+# Source Db2 environment profile
+if [ -f "/mnt/blumeta0/home/{{ db2_user }}/sqllib/db2profile" ]; then
+    source "/mnt/blumeta0/home/{{ db2_user }}/sqllib/db2profile"
+elif [ -f "$HOME/sqllib/db2profile" ]; then
+    source "$HOME/sqllib/db2profile"
+fi
+
+log_file="/tmp/setupdb_b2bi.log"
+create_b2bi_sql="/tmp/create_b2bi_db2.sql"
+create_b2bi_sql_log="/tmp/create_b2bi_db2.log"
+
+function log_message() {
+    local message="$1"
+    local msgtype="${2:-INFO}"
+    local timestamp
+    timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+    echo "$timestamp: [$msgtype] $message" | tee -a "$log_file"
+}
+
+function db2_verify_and_start {
+    log_message "Verifying Db2 instance status..."
+    if ! db2gcf -s | grep Available >/dev/null 2>&1; then
+        log_message "Db2 is starting, waiting for Available state..."
+        local counter=0
+        local max_checks=15
+        local interval=10
+
+        while [ $counter -lt $max_checks ]; do
+            if db2gcf -s | grep Available >/dev/null 2>&1; then
+                log_message "Db2 is Available"
+                break
+            else
+                log_message "Db2 is not ready yet. Waiting $interval seconds... ($counter/$max_checks)"
+                sleep $interval
+                counter=$((counter + 1))
+            fi
+        done
+
+        if [ $counter -eq $max_checks ]; then
+            log_message "Db2 did not become Available in time." "ERROR"
+            exit 2
+        fi
+    else
+        log_message "Db2 instance is Available."
+    fi
+}
+
+function create_b2bi_tablespaces {
+    if grep -qF "create_b2bi_tablespaces:SUCCESS" "$log_file" 2>/dev/null; then
+        log_message "create_b2bi_tablespaces already completed successfully - SKIPPING"
+        return 0
+    fi
+
+    log_message "create_b2bi_tablespaces: START creating Bufferpools and Tablespaces on {{ db2_database_name }}"
+
+    # Check if REG32KTS already exists in database
+    local ts_check
+    ts_check=$(db2 -x "connect to {{ db2_database_name }} > /dev/null; select count(*) from syscat.tablespaces where tbspace='REG32KTS'; connect reset > /dev/null" 2>/dev/null | tr -d ' ')
+    if [ "$ts_check" = "1" ]; then
+        log_message "Tablespace REG32KTS already exists in {{ db2_database_name }} - SKIPPING creation"
+        log_message "create_b2bi_tablespaces:SUCCESS"
+        return 0
+    fi
+
+    if [ ! -f "$create_b2bi_sql" ]; then
+        log_message "SQL file $create_b2bi_sql not found!" "ERROR"
+        exit 1
+    fi
+
+    log_message "Executing $create_b2bi_sql against {{ db2_database_name }}..."
+    db2 -tvf "$create_b2bi_sql" -z "$create_b2bi_sql_log" >> "$log_file" 2>&1
+    local db2_rc=$?
+
+    if [ $db2_rc -ne 0 ]; then
+        local verify_ts
+        verify_ts=$(db2 -x "connect to {{ db2_database_name }} > /dev/null; select count(*) from syscat.tablespaces where tbspace='REG32KTS'; connect reset > /dev/null" 2>/dev/null | tr -d ' ')
+        if [ "$verify_ts" = "1" ]; then
+            log_message "Tablespaces created successfully (with warnings) - continuing."
+        else
+            log_message "create_b2bi_tablespaces: Failed to create bufferpools/tablespaces on {{ db2_database_name }} (rc=$db2_rc)" "ERROR"
+            exit "$db2_rc"
+        fi
+    fi
+
+    log_message "create_b2bi_tablespaces:SUCCESS"
+}
+
+########################## Main Execution ##########################
+log_message "=========================================================="
+log_message "Starting Db2 Operator setup for Sterling B2B Integrator"
+log_message "Target Database: {{ db2_database_name }}"
+log_message "Target Instance: {{ db2_instance_name }}"
+log_message "=========================================================="
+
+db2_verify_and_start
+create_b2bi_tablespaces
+
+log_message "setupdb.sh:SUCCESS"
+log_message "Db2 Operator setup for Sterling B2B Integrator finished successfully"
+exit 0

@@ -1,0 +1,24 @@
+---
+# Deploy IBM Sterling B2B Integrator on RedHat OpenShift using Db2 Operator
+- name: Deploy IBM Sterling B2B Integrator with Db2 Operator
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: ibm_catalog
+      when: ibm_catalog_enabled | default(true) | bool
+
+    - role: db2_operator
+      when: db2_operator_enabled | default(true) | bool
+
+    - role: sb2bi_setup_db2operator
+      when: sb2bi_setup_db2operator_enabled | default(true) | bool
+
+    - role: sb2bi_deploy_mq
+      when: sb2bi_deploy_mq_enabled | default(true) | bool
+
+    - role: sb2bi_deploy
+      when: sb2bi_deploy_enabled | default(true) | bool
+
+# Made with Bob

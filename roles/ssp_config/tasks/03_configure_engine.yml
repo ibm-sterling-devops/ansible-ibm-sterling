@@ -1,7 +1,8 @@
 ---
 - name: Define Facts Engine
   ansible.builtin.set_fact:
-    engine_name: "ssp-engine-01"
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    engine_description: "{{ ssp_cfg.engine.description | default('SSP Engine Demo') }}"
 
 - name: Define Facts Engine (Json)
   ansible.builtin.set_fact:
@@ -9,8 +10,8 @@
       {
         "name": "{{ engine_name }}",
         "host": "{{ ssp_engine_host }}",
-        "description": "SSP Engine Demo",
-        "port": 63366,
+        "description": "{{ engine_description }}",
+        "port": {{ ssp_engine_port | int }},
         "localBindAddress": "",
         "debugLogging": "ERROR",
         "localPSLogging": "ERROR",
@@ -43,53 +44,9 @@
       Content-Type: "application/json"
     body: "{{ engine_json }}"
     body_format: json
-    status_code: 200
+    status_code: [200, 201]
     validate_certs: false
   register: engine_rsp
   when:
-    - ssp_cfg.engine.enabled
-    - "engine_name not in get_all_engines.content"
-
-# Version 6.2 support rest api using json instead of xml
-#
-# - name: Define Facts
-#   ansible.builtin.set_fact:
-#     engine_xml: |
-#       <engineDef>
-#         <name>ssp-engine-01</name>
-#         <description><![CDATA[SSP Engine automated]]></description>
-#         <host>{{ ssp_engine_host }}</host>
-#         <port>{{ ssp_engine_port }}</port>
-#         <debugLogging>ERROR</debugLogging>
-#         <localPSLogging>ERROR</localPSLogging>
-#         <maverickLogging>ERROR</maverickLogging>
-#         <userStore>defUserStore</userStore>
-#         <blacklistUserIp></blacklistUserIp>
-#         <blacklistUserId></blacklistUserId>
-#         <properties>
-#           <property>
-#             <name>proxy.host.ip</name>
-#             <value></value>
-#           </property>
-#           <property>
-#             <name>ps.shutdown.timeout.secs</name>
-#             <value>60</value>
-#           </property>
-#         </properties>
-#       </engineDef>
-#
-# # Create Engine on SSP
-# # -----------------------------------------------------------------------------------
-# - name: Create Engine on SSP
-#   ansible.builtin.uri:
-#     url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/engine/createEngine
-#     method: POST
-#     headers:
-#       X-Authentication: "{{ session_token }}"
-#       Content-Type: "application/xml"
-#     body: "{{ engine_xml }}"
-#     status_code: 200
-#     validate_certs: false
-#     return_content: true
-#   register: response
-#   # body: "{{ lookup('ansible.builtin.file','issue.json') }}"
+    - engine_name is defined and engine_name != ""
+    - "engine_name not in (get_all_engines.content | default(''))"

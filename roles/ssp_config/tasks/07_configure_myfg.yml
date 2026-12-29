@@ -1,0 +1,269 @@
+---
+# myFileGateway HTTP (Classic UI / Web)
+# -----------------------------------------------------------------------------
+- name: Define Facts myFG HTTP
+  ansible.builtin.set_fact:
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.myfg_http.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.myfg_http.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.myfg_http.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.myfg_http.adapter_listen_port | default('30140') }}"
+    outbound_node_name: "{{ ssp_cfg.myfg_http.http_node_name | default(ssp_cfg.myfg_http.outbound_node_name) | default('B2BI_MYFG_HTTP_NODE') }}"
+    outbound_host: "{{ ssp_cfg.myfg_http.http_node_host | default(ssp_cfg.myfg_http.outbound_host) | default('s0-ibm-b2bi-asi-frontend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    outbound_port: "{{ ssp_cfg.myfg_http.http_node_port | default(ssp_cfg.myfg_http.outbound_port) | default('35000') }}"
+
+- name: Define Facts myFG HTTP (XML)
+  ansible.builtin.set_fact:
+    policy_xml: "{{ lookup('template', 'http-policy.xml.j2') }}"
+    netmap_xml: "{{ lookup('template', 'http-netmap.xml.j2') }}"
+    adapter_xml: "{{ lookup('template', 'http-adapter.xml.j2') }}"
+
+- name: Create Policy myFG HTTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ policy_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
+  register: myfg_http_plc_cout
+
+- name: Create Netmap myFG HTTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ netmap_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
+  register: myfg_http_np_cout
+
+- name: Create Adapter myFG HTTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ adapter_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
+  register: myfg_http_adp_cout
+
+# myFileGateway 2.0 (UI / fg2https)
+# -----------------------------------------------------------------------------
+- name: Define Facts myFG 2.0
+  ansible.builtin.set_fact:
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.myfg_v2.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.myfg_v2.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.myfg_v2.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.myfg_v2.adapter_listen_port | default('30141') }}"
+    outbound_node_name: "{{ ssp_cfg.myfg_v2.http_node_name | default(ssp_cfg.myfg_v2.outbound_node_name) | default('B2BI_MYFG_V2_NODE') }}"
+    outbound_host: "{{ ssp_cfg.myfg_v2.http_node_host | default(ssp_cfg.myfg_v2.outbound_host) | default('s0-ibm-b2bi-api-frontend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    outbound_port: "{{ ssp_cfg.myfg_v2.http_node_port | default(ssp_cfg.myfg_v2.outbound_port) | default('35009') }}"
+
+- name: Define Facts myFG 2.0 (XML)
+  ansible.builtin.set_fact:
+    policy_xml: "{{ lookup('template', 'http-policy.xml.j2') }}"
+    netmap_xml: "{{ lookup('template', 'http-netmap.xml.j2') }}"
+    adapter_xml: "{{ lookup('template', 'http-adapter.xml.j2') }}"
+
+- name: Create Policy myFG 2.0
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ policy_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
+  register: myfg_v2_plc_cout
+
+- name: Create Netmap myFG 2.0
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ netmap_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
+  register: myfg_v2_np_cout
+
+- name: Create Adapter myFG 2.0
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ adapter_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
+  register: myfg_v2_adp_cout
+
+# myFileGateway REST API
+# -----------------------------------------------------------------------------
+- name: Define Facts myFG API
+  ansible.builtin.set_fact:
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.myfg_api.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.myfg_api.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.myfg_api.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.myfg_api.adapter_listen_port | default('30142') }}"
+    outbound_node_name: "{{ ssp_cfg.myfg_api.http_node_name | default(ssp_cfg.myfg_api.outbound_node_name) | default('B2BI_API_NODE') }}"
+    outbound_host: "{{ ssp_cfg.myfg_api.http_node_host | default(ssp_cfg.myfg_api.outbound_host) | default('s0-ibm-b2bi-asi-frontend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    outbound_port: "{{ ssp_cfg.myfg_api.http_node_port | default(ssp_cfg.myfg_api.outbound_port) | default('35007') }}"
+
+- name: Define Facts myFG API (XML)
+  ansible.builtin.set_fact:
+    policy_xml: "{{ lookup('template', 'http-policy.xml.j2') }}"
+    netmap_xml: "{{ lookup('template', 'http-netmap.xml.j2') }}"
+    adapter_xml: "{{ lookup('template', 'http-adapter.xml.j2') }}"
+
+- name: Create Policy myFG API
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ policy_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
+  register: myfg_api_plc_cout
+
+- name: Create Netmap myFG API
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ netmap_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
+  register: myfg_api_np_cout
+
+- name: Create Adapter myFG API
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ adapter_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
+  register: myfg_api_adp_cout
+
+# myFileGateway SFTP (Mailbox transfers)
+# -----------------------------------------------------------------------------
+- name: Define Facts myFG SFTP
+  ansible.builtin.set_fact:
+    engine_name: "{{ ssp_cfg.engine.name | default(ssp_engine_name) | default('ssp-engine-01') }}"
+    policy_name: "{{ ssp_cfg.myfg_sftp.policy_name | default('') }}"
+    netmap_name: "{{ ssp_cfg.myfg_sftp.netmap_name | default('') }}"
+    adapter_name: "{{ ssp_cfg.myfg_sftp.adapter_name | default('') }}"
+    adapter_listen_port: "{{ ssp_cfg.myfg_sftp.adapter_listen_port | default('30121') }}"
+    outbound_node_name: "{{ ssp_cfg.myfg_sftp.sftp_node_name | default(ssp_cfg.myfg_sftp.outbound_node_name) | default('B2BI_MYFG_SFTP_NODE') }}"
+    outbound_host: "{{ ssp_cfg.myfg_sftp.sftp_node_host | default(ssp_cfg.myfg_sftp.outbound_host) | default('s0-ibm-b2bi-asi-backend.' ~ si_namespace ~ '.svc.cluster.local') }}"
+    outbound_port: "{{ ssp_cfg.myfg_sftp.sftp_node_port | default(ssp_cfg.myfg_sftp.outbound_port) | default('30302') }}"
+    ssh_security_config_name: "{{ ssp_cfg.myfg_sftp.sftp_ssh_config_name | default(ssp_cfg.myfg_sftp.ssh_security_config_name) | default('defSshConfig') }}"
+
+- name: Define Facts myFG SFTP (XML)
+  ansible.builtin.set_fact:
+    policy_xml: "{{ lookup('template', 'sftp-policy.xml.j2') }}"
+    netmap_xml: "{{ lookup('template', 'sftp-netmap.xml.j2') }}"
+    adapter_xml: "{{ lookup('template', 'sftp-adapter.xml.j2') }}"
+
+- name: Create Policy myFG SFTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/createPolicy
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ policy_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - policy_name is defined and policy_name != ""
+    - "policy_name not in (get_all_policies.content | default(''))"
+  register: myfg_sftp_plc_cout
+
+- name: Create Netmap myFG SFTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/createNetmap
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ netmap_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - netmap_name is defined and netmap_name != ""
+    - "netmap_name not in (get_all_netmaps.content | default(''))"
+  register: myfg_sftp_np_cout
+
+- name: Create Adapter myFG SFTP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/createAdapter
+    method: POST
+    headers:
+      X-Authentication: "{{ session_token }}"
+      Content-Type: "application/xml"
+    body: "{{ adapter_xml }}"
+    status_code: [200, 201]
+    validate_certs: false
+    return_content: true
+  when:
+    - adapter_name is defined and adapter_name != ""
+    - "adapter_name not in (get_all_adapters.content | default(''))"
+  register: myfg_sftp_adp_cout

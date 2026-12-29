@@ -1,12 +1,18 @@
 ---
-- name: Check for required environment variables
-  ansible.builtin.assert:
-    that:
-      # Sterling B2B
-      - lookup('env', 'SI_INSTANCEID') != ""
-      # IBM Registry
-      - lookup('env', 'ENTITLED_REGISTRY_KEY') != ""
-    fail_msg: "One or more required environment variables are not defined"
+- name: Retrieve entitled_registry_key from existing cluster secret if not set
+  when: entitled_registry_key is not defined or entitled_registry_key == ""
+  block:
+    - name: Try to get entitled key from existing namespaces
+      ansible.builtin.shell: >
+        oc get secrets -A --field-selector=metadata.name=ibm-entitlement-key -o json 2>/dev/null | jq -r '.items[0].data[".dockerconfigjson"]' | base64 -d | jq -r '.auths["cp.icr.io"].password'
+      register: _extracted_entitled_key
+      changed_when: false
+      failed_when: false
+
+    - name: Set entitled_registry_key from cluster secret
+      ansible.builtin.set_fact:
+        entitled_registry_key: "{{ _extracted_entitled_key.stdout | trim }}"
+      when: _extracted_entitled_key.rc == 0 and (_extracted_entitled_key.stdout | trim | length > 0)
 
 # 1. Check for undefined properties that do not have a default
 # -----------------------------------------------------------------------------
@@ -41,19 +47,7 @@
   ansible.builtin.debug:
     msg:
       - "SI version  ...................... {{ si_version }}"
-      - "  K8s Min version ................ >= {{ compatibility_matrix[si_version].k8s_min_version }}"
-      - "  K8s Max version ................ <= {{ compatibility_matrix[si_version].k8s_max_version }}"
       - "Kubernetes Cluster version ....... {{ k8s_version }}"
-
-# - name: Ensure Sterling B2B is supported in Kubernetes Cluster
-#   ansible.builtin.assert:
-#     that:
-#       - si_version != ""
-#       - k8s_version != ""
-#       - "k8s_version is version( compatibility_matrix[si_version].k8s_min_version, '>=')"
-#       - "k8s_version is version( compatibility_matrix[si_version].k8s_max_version, '<=')"
-#     fail_msg: "Sterling B2B version is NOT supported in current Kubernetes Cluster"
-#   when: not si_skip_helm
 
 # Lookup Namespace availabiity
 # -----------------------------------------------------------------------------
@@ -81,6 +75,13 @@
   when:
     - db2_namespace == ""
     - si_db2_namespace in namespace_list
+
+- name: Check for DB2 Operator default namespace
+  ansible.builtin.set_fact:
+    db2_namespace: "sterling-b2bi-{{ si_instanceid }}-db2u"
+  when:
+    - db2_namespace == ""
+    - ("sterling-b2bi-" + si_instanceid + "-db2u") in namespace_list
 
 - name: "Fail if Database Information is not provided"
   ansible.builtin.assert:

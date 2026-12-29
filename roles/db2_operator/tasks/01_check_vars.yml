@@ -1,0 +1,15 @@
+---
+# Check required variables for Db2 Operator installation
+
+- name: Display Db2 Operator installation configuration
+  ansible.builtin.debug:
+    msg:
+      - "=========================================="
+      - "IBM Db2 Operator Installation"
+      - "=========================================="
+      - "  Operator Namespace ......... {{ db2_operator_namespace }}"
+      - "  Operator Channel ........... {{ db2_operator_channel }}"
+      - "  Operator Source ............ {{ db2_operator_source }}"
+      - "=========================================="
+
+# Made with Bob

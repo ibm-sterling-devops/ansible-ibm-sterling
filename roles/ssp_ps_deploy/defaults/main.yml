@@ -11,7 +11,7 @@ ssp_ps_action: "{{ lookup('env', 'SSP_ACTION') | default('install', true) }}"
 # -----------------------------------------------------------------------------------------------------------------
 ssp_instanceid: "{{ lookup('env', 'SSP_INSTANCEID') }}"
 
-ssp_ps_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.1.2-iFix02-2026-05-25', true) }}"
+ssp_ps_version: "{{ lookup('env', 'SSP_VERSION') | default('6.2.2.0-iFix00-2026-09-10', true) }}"
 
 ssp_ps_license_type: "{{ lookup('env', 'SSP_LICENSETYPE') | default('non-prod', true) }}" # prod or no-prod
 

@@ -1,5 +1,6 @@
 ---
-si_instanceid: "{{ lookup('env', 'SI_INSTANCEID') }}"
+si_instance: "{{ lookup('env', 'SI_INSTANCE') | default(SI_INSTANCE | default(''), true) }}"
+si_instanceid: "{{ lookup('env', 'SI_INSTANCEID') | default(SI_INSTANCEID | default(si_instance), true) }}"
 mq_namespace: "sterling-b2bi-{{ si_instanceid }}-mq"
 mq_name: "{{ lookup('env', 'MQ_NAME') | default('mq', true) }}"
 
@@ -22,6 +23,9 @@ mq_svc_data: "{{ mq_name }}-data"
 mq_svc_web: "{{ mq_name }}-web"
 mq_route_web: "{{ mq_name }}-web"
 
+
+storage_class_rwo: "{{ lookup('env', 'STORAGE_CLASS_RWO') | default(STORAGE_CLASS_RWO | default(''), true) }}"
+storage_class_rwx: "{{ lookup('env', 'STORAGE_CLASS_RWX') | default(STORAGE_CLASS_RWX | default(''), true) }}"
 
 storage_class_matrix:
   ibmcloud:

@@ -1,0 +1,28 @@
+---
+- name: Define Netmaps to Clean
+  ansible.builtin.set_fact:
+    netmaps_to_clean:
+      - name: "{{ ssp_cfg.myfg_http.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_v2.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_api.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_sftp.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.http.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.sftp.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.cd_b2bi.netmap_name | default('') }}"
+      - name: "{{ ssp_cfg.cd.netmap_name | default('') }}"
+
+- name: Delete Netmaps
+  ansible.builtin.uri:
+    url: "https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/deleteNetmap/{{ item.name }}"
+    method: DELETE
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204, 404]
+    validate_certs: false
+    return_content: true
+  loop: "{{ netmaps_to_clean }}"
+  when:
+    - ssp_clean_cfg.netmaps | default(true) | bool
+    - item.name is defined and item.name != ""
+    - item.name in (get_all_netmaps.content | default(''))
+  register: delete_netmap_res

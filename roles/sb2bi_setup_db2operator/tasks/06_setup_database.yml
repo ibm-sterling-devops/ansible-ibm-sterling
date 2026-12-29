@@ -1,0 +1,61 @@
+---
+# Configure Sterling B2Bi bufferpools and tablespaces on BLUDB
+
+- name: Create setupdb script and SQL in local workdir
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ my_workdir }}/{{ item }}"
+    mode: "0755"
+  with_items:
+    - "setupdb.sh"
+    - "create_b2bi_db2.sql"
+
+- name: "Debug setup parameters"
+  ansible.builtin.debug:
+    msg:
+      - "Db2 namespace .......................... {{ db2_namespace }}"
+      - "Db2 instance name ...................... {{ db2_instance_name }}"
+      - "Db2 database name ...................... {{ db2_database_name }}"
+      - "Db2 Pod name ........................... {{ db2_pod_name }}"
+      - "Db2 Container name ..................... {{ db2_container }}"
+
+- name: Copy setupdb scripts into DB2 pod
+  kubernetes.core.k8s_cp:
+    namespace: "{{ db2_namespace }}"
+    pod: "{{ db2_pod_name }}"
+    container: "{{ db2_container }}"
+    local_path: "{{ my_workdir }}/{{ item }}"
+    remote_path: "/tmp/{{ item }}"
+    no_preserve: true
+    state: to_pod
+  register: cout_k8s_cp
+  retries: 5
+  delay: 10
+  with_items:
+    - "setupdb.sh"
+    - "create_b2bi_db2.sql"
+
+- name: Execute setupdb.sh on DB2 instance
+  kubernetes.core.k8s_exec:
+    namespace: "{{ db2_namespace }}"
+    pod: "{{ db2_pod_name }}"
+    container: "{{ db2_container }}"
+    command: "su - {{ db2_user }} -c 'bash /tmp/setupdb.sh | tee /tmp/setupdb_shell.log' "
+  register: cout_setupdb
+  retries: 5
+  delay: 15
+  until: (cout_setupdb.rc | default(1)) == 0
+
+- name: "Database setup debug information"
+  ansible.builtin.debug:
+    msg:
+      - "Result (stdout) ........................ {{ cout_setupdb.stdout }}"
+      - "Result (stderr) ........................ {{ cout_setupdb.stderr }}"
+
+- name: "Failed to execute setupdb.sh"
+  ansible.builtin.fail:
+    msg: "Failed to execute setupdb.sh on Db2 Operator instance. Check /tmp/setupdb_b2bi.log inside pod."
+  when:
+    - (cout_setupdb.rc | default(1)) != 0
+
+# Made with Bob

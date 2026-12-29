@@ -1,0 +1,41 @@
+---
+# 1. Check for undefined properties that do not have a default
+# -----------------------------------------------------------------------------
+- name: "Fail if ssp_cm_namespace is not provided"
+  ansible.builtin.assert:
+    that: ssp_cm_namespace is defined and ssp_cm_namespace != ""
+    fail_msg: "ssp_cm_namespace property is required"
+
+# 2. Lookup Route from SSPcm Namespace
+# -----------------------------------------------------------------------------
+- name: "Lookup Route from SSPcm Namespace"
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    name: "{{ ssp_cm_route }}"
+    namespace: "{{ ssp_cm_namespace }}"
+  register: ssp_cm_route_cout
+  when:
+    - ssp_cm_url == ""
+
+- name: Debug
+  ansible.builtin.debug:
+    var: ssp_cm_route_cout
+  when:
+    - ssp_cm_url == ""
+    - ssp_cm_route_cout is defined and ssp_cm_route_cout != ""
+
+- name: Set Facts for SSP CM URL
+  ansible.builtin.set_fact:
+    ssp_cm_url: "{{ ssp_cm_route_cout.resources[0].spec.host }}"
+  when:
+    - ssp_cm_url == ""
+    - ssp_cm_route_cout is defined and ssp_cm_route_cout != ""
+
+# 3. Print Debug information
+# -----------------------------------------------------------------------------
+- name: Debug
+  ansible.builtin.debug:
+    msg:
+      - "SSP CM URL ...................... {{ ssp_cm_url }}"
+      - "SSP CM Admin .................... {{ ssp_admin_user }}"

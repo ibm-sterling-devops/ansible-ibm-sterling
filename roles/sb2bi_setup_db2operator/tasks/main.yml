@@ -1,0 +1,30 @@
+---
+# Main tasks file for sb2bi_setup_db2operator role
+# Deploys Db2 instance db2inst1 using Db2 Operator and configures BLUDB for Sterling B2Bi
+
+- name: Check for required environment variables
+  ansible.builtin.include_tasks: 01_check_vars.yml
+
+- name: Define storage classes
+  ansible.builtin.include_tasks: 02_define_storage.yml
+
+- name: Create namespace and secrets for Db2
+  ansible.builtin.include_tasks: 03_create_namespace_secrets.yml
+
+- name: Configure NFS idmap on a worker node and pin Db2 to it
+  ansible.builtin.include_tasks: 03a_setup_nfs_idmap.yml
+  when: db2_nfs_idmap_workers | bool
+
+- name: Deploy Db2 instance (BLUDB for Sterling B2Bi)
+  ansible.builtin.include_tasks: 04_deploy_db2_instance.yml
+
+- name: Wait for Db2 instance to be ready
+  ansible.builtin.include_tasks: 05_wait_for_ready.yml
+
+- name: Configure Sterling B2Bi bufferpools and tablespaces on BLUDB
+  ansible.builtin.include_tasks: 06_setup_database.yml
+
+- name: Display deployment information
+  ansible.builtin.include_tasks: 07_display_info.yml
+
+# Made with Bob

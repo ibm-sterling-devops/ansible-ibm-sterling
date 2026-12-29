@@ -1,0 +1,69 @@
+---
+- name: Create session on SSP
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/session
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    body: '{"userId":"{{ ssp_admin_user }}","password":"{{ ssp_admin_password }}"}'
+    body_format: json
+    status_code: 200
+    validate_certs: false
+    return_content: true
+  register: session_rsp
+
+- name: Get XML content
+  ansible.builtin.set_fact:
+    xml_string: "{{ session_rsp.content }}"
+
+- name: Extract session token
+  ansible.builtin.set_fact:
+    session_token_list: "{{ xml_string | regex_search('{\"sessionToken\":\"([a-zA-Z0-9+/=]+)\"}', '\\1') }}"
+
+- name: Set Facts for Session Token
+  ansible.builtin.set_fact:
+    session_token: "{{ session_token_list[0] if (session_token_list is defined and session_token_list | length > 0) else session_rsp.json.sessionToken | default('') }}"
+
+- name: Get All Engines
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/engine/getAllEngines
+    method: GET
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204]
+    validate_certs: false
+    return_content: true
+  register: get_all_engines
+
+- name: Get All Adapters
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/adapter/getAllAdapters
+    method: GET
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204]
+    validate_certs: false
+    return_content: true
+  register: get_all_adapters
+
+- name: Get All Netmaps
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/netmap/getAllNetmaps
+    method: GET
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204]
+    validate_certs: false
+    return_content: true
+  register: get_all_netmaps
+
+- name: Get All Policies
+  ansible.builtin.uri:
+    url: https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/getAllPolicies/
+    method: GET
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204]
+    validate_certs: false
+    return_content: true
+  register: get_all_policies

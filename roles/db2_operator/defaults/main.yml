@@ -1,0 +1,8 @@
+---
+# IBM Db2 Operator Installation Configuration
+# -----------------------------------------------------------------------------
+db2_operator_namespace: "{{ lookup('env', 'DB2_OPERATOR_NAMESPACE') | default('ibm-common-services', true) }}"
+db2_operator_channel: "{{ lookup('env', 'DB2_OPERATOR_CHANNEL') | default('v120106.0', true) }}"
+db2_operator_source: "{{ lookup('env', 'DB2_OPERATOR_SOURCE') | default('ibm-operator-catalog', true) }}"
+
+# Made with Bob

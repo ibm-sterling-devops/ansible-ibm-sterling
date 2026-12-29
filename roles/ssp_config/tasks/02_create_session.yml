@@ -18,12 +18,11 @@
 
 - name: Extract session token
   ansible.builtin.set_fact:
-    # token_exists: "{{ xml_string is search('{\"sessionToken\":\"[a-zA-Z0-9+/=]+\"}') }}"
     session_token_list: "{{ xml_string | regex_search('{\"sessionToken\":\"([a-zA-Z0-9+/=]+)\"}', '\\1') }}"
 
-- name: Set Facts for Engine
+- name: Set Facts for Session Token
   ansible.builtin.set_fact:
-    session_token: "{{ session_token_list[0] }}"
+    session_token: "{{ session_token_list[0] if (session_token_list is defined and session_token_list | length > 0) else session_rsp.json.sessionToken | default('') }}"
 
 - name: Get All Engines
   ansible.builtin.uri:
@@ -31,8 +30,7 @@
     method: GET
     headers:
       X-Authentication: "{{ session_token }}"
-      Content-Type: "application/xml"
-    status_code: 200
+    status_code: [200, 204]
     validate_certs: false
     return_content: true
   register: get_all_engines
@@ -43,8 +41,7 @@
     method: GET
     headers:
       X-Authentication: "{{ session_token }}"
-      Content-Type: "application/xml"
-    status_code: 200
+    status_code: [200, 204]
     validate_certs: false
     return_content: true
   register: get_all_policies
@@ -55,8 +52,7 @@
     method: GET
     headers:
       X-Authentication: "{{ session_token }}"
-      Content-Type: "application/xml"
-    status_code: 200
+    status_code: [200, 204]
     validate_certs: false
     return_content: true
   register: get_all_netmaps
@@ -67,8 +63,7 @@
     method: GET
     headers:
       X-Authentication: "{{ session_token }}"
-      Content-Type: "application/xml"
-    status_code: 200
+    status_code: [200, 204]
     validate_certs: false
     return_content: true
   register: get_all_adapters

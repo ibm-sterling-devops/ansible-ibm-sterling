@@ -62,6 +62,27 @@
     dest: "{{ my_valuesfile }}"
     mode: "0640"
 
+- name: Read rendered values file content
+  ansible.builtin.slurp:
+    src: "{{ my_valuesfile }}"
+  register: _rendered_values_content
+
+- name: "Create secret '{{ si_values_secret }}' with helm values"
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      type: Opaque
+      metadata:
+        name: "{{ si_values_secret }}"
+        namespace: "{{ si_namespace }}"
+        labels:
+          app.kubernetes.io/name: ibm-b2bi-prod
+          app.kubernetes.io/instance: "{{ si_instanceid }}"
+      data:
+        values.yaml: "{{ _rendered_values_content.content }}"
+  register: si_values_secret_cout
+
 - name: Debug
   ansible.builtin.debug:
     msg: "helm install --timeout 120m0s -f {{ my_valuesfile }} -n {{ si_namespace }} s0 {{ my_helmfile }}"

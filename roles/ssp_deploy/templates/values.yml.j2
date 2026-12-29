@@ -125,10 +125,11 @@ service:
     # If traditional engine port is different from 63366 while migrating from traditional to container environment then in this case 
     # we need to change container port as traditional engine port value else It is not required to change the container port value.    
     containerPort: 63366
-  psMoreSecure: 
-    # More Secure Perimeter Server application is accessed by using below mentioned service port, so add the port number as per the requirement.
-    # The below mentioned service port must be used as remote port while configuring more secure perimeter server.   
-    servicePort:  
+  # More Secure Perimeter Server application is accessed by using below mentioned service port, so add the port number as per the requirement.
+  # The below mentioned service port must be used as remote port while configuring more secure perimeter server.
+  # Do not leave servicePort empty (null): chart 1.7.0 schema requires an integer when it is present.
+  psMoreSecure: {}
+  #  servicePort: 63367
 
 # Specify these fields for Adapter Services
 # if you want to preserve client source IP then define service type as NodePort and externalTrafficPolicy as Local

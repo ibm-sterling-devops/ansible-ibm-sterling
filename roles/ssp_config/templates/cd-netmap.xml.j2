@@ -4,23 +4,23 @@
         <inboundNodeDef>
             <addresses>
                 <address>
-                    <nodeName>CDNODE01</nodeName>
-                    <host>s0-ibm-cd.sterling-cdnode01.svc.cluster.local</host>
-                    <port>4163</port>
+                    <nodeName>{{ cd_node_name | default('CDNODE01') }}</nodeName>
+                    <host>{{ cd_node_host | default('s0-ibm-connect-direct.sterling-cdnode01-dev01.svc.cluster.local') }}</host>
+                    <port>{{ cd_node_port | default('1364') }}</port>
                 </address>
             </addresses>
-            <description>CDNODE01 - internal</description>
+            <description>{{ cd_node_name | default('CDNODE01') }} - internal</description>
             <logLevel>NONE</logLevel>
-            <name>CDNODE01</name>
+            <name>{{ cd_node_name | default('CDNODE01') }}</name>
             <outboundACLNodes>
-                <outboundACLNode>CDNODE01</outboundACLNode>
+                <outboundACLNode>{{ cd_node_name | default('CDNODE01') }}</outboundACLNode>
             </outboundACLNodes>
-            <peerAddressPattern>s0-ibm-cd.sterling-cdnode01.svc.cluster.local</peerAddressPattern>
-            <policyId>{{policy_name}}</policyId>
-            <port>4163</port>
-            <routingName>CDNODE01</routingName>
+            <peerAddressPattern>{{ cd_node_host | default('s0-ibm-connect-direct.sterling-cdnode01-dev01.svc.cluster.local') }}</peerAddressPattern>
+            <policyId>{{ policy_name }}</policyId>
+            <port>{{ cd_node_port | default('1364') }}</port>
+            <routingName>{{ cd_node_name | default('CDNODE01') }}</routingName>
             <secureConnection>false</secureConnection>
-            <serverAddress>s0-ibm-cd.sterling-cdnode01.svc.cluster.local</serverAddress>
+            <serverAddress>{{ cd_node_host | default('s0-ibm-connect-direct.sterling-cdnode01-dev01.svc.cluster.local') }}</serverAddress>
             <tcpTimeout>90</tcpTimeout>
         </inboundNodeDef>
     </inboundNodes>

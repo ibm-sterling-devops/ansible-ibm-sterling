@@ -1,0 +1,28 @@
+---
+- name: Define Policies to Clean
+  ansible.builtin.set_fact:
+    policies_to_clean:
+      - name: "{{ ssp_cfg.myfg_http.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_v2.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_api.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.myfg_sftp.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.http.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.sftp.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.cd_b2bi.policy_name | default('') }}"
+      - name: "{{ ssp_cfg.cd.policy_name | default('') }}"
+
+- name: Delete Policies
+  ansible.builtin.uri:
+    url: "https://{{ ssp_cm_url }}/sspcmrest/sspcm/rest/policy/deletePolicy/{{ item.name }}"
+    method: DELETE
+    headers:
+      X-Authentication: "{{ session_token }}"
+    status_code: [200, 204, 404]
+    validate_certs: false
+    return_content: true
+  loop: "{{ policies_to_clean }}"
+  when:
+    - ssp_clean_cfg.policies | default(true) | bool
+    - item.name is defined and item.name != ""
+    - item.name in (get_all_policies.content | default(''))
+  register: delete_policy_res
