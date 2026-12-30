@@ -70,7 +70,7 @@ The DN of a user is `cn=<user>,ou=<primary group>,ou=users,<GLAUTH_BASE_DN>`.
 Using with Connect:Direct
 -------------------------
 
-The playbook [playbooks/deploy_cd_glauth.yml](../../playbooks/deploy_cd_glauth.yml) runs `cd_glauth` and then `cd_deploy`
+The playbook [playbooks/deploy_cd_glauth.yml](https://github.com/ibm-sterling-devops/ansible-ibm-sterling/blob/main/playbooks/deploy_cd_glauth.yml) runs `cd_glauth` and then `cd_deploy`
 with the LDAP variables pointing to GLAuth:
 
 ```bash

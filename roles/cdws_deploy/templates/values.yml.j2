@@ -274,7 +274,7 @@ secret:
   # Secret with all passwords such as keystore and truststore passwords.
   secretName:  "{{ cdws_secret }}"
   # Secret name for CA-signed certificate.
-  caCertSecretName: ""
+  caCertSecretName: "{{ cdws_ca_cert_secret }}"
   # Secret name for trusted certificate.
   trustCertSecretName: ""
 

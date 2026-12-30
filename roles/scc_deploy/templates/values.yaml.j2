@@ -252,11 +252,11 @@ initResources:
 # specify the appropriate JDBC Driver path from the above list in command section for your database server type and version.
 extraInitContainers:
   - name: "copy-dbdriver"
-    repository: "cp.icr.io/cp/ibm-scc/ibmscc_dbdrivers"
+    repository: "{{ compatibility_matrix[scc_version].copy_dbdriver_repository }}"
     tag: "{{ compatibility_matrix[scc_version].copy_dbdriver_tag }}"
     #imageSecrets: "{{ scc_registry_secret }}". # I comment this to fix an issue.
     pullPolicy: IfNotPresent
-    command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/* /app/conf/"
+    command: "{{ compatibility_matrix[scc_version].copy_dbdriver_command }}"
     digest:
       enabled: false
       value: ""

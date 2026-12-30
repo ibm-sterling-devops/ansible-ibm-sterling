@@ -1,0 +1,75 @@
+# Connect:Direct (CD) and Connect:Direct Web Services (CDWS) with certificates issued by a cert-manager CA
+#
+# Steps:
+#   1. (optional) install cert-manager operator ........ -e "cert_manager_install_enabled=true"
+#   2. create the CA (self-signed ClusterIssuer -> CA -> CA ClusterIssuer)
+#   3. create the CD certificate (secret cd-cert in the CD namespace)
+#   4. install CD (cd_deploy uses the secret instead of OpenSSL)
+#   5. create the CDWS certificate (PKCS12 keystore, secret cdws-cert in the CDWS namespace)
+#   6. install CDWS (cdws_deploy references the secret in secret.caCertSecretName)
+#
+# Each step can be disabled: -e "ca_enabled=false" -e "cd_deploy_enabled=false" -e "cdws_deploy_enabled=false"
+#
+# Namespaces/passwords must match the cd_deploy / cdws_deploy defaults (same environment variables).
+- name: Deploy IBM Sterling Connect:Direct and Web Services with cert-manager CA
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    cd_namespace: "{{ lookup('env', 'CD_NAMESPACE') | default('sterling-cdnode01-dev01', true) }}"
+    cd_nodename: "{{ lookup('env', 'CD_NODENAME') | default('CDNODE01', true) }}"
+    cdws_namespace: "{{ lookup('env', 'CDWS_NAMESPACE') | default('sterling-cdws-dev01', true) }}"
+    cdws_cacert_password: "{{ lookup('env', 'CDWS_CACERT_PASSWORD') | default('Password123!', true) }}"
+    cd_cert_secret_name: cd-cert
+    cdws_cert_secret_name: cdws-cert
+  tasks:
+    - name: Install cert-manager operator
+      ansible.builtin.include_role:
+        name: cert_manager
+      when: cert_manager_install_enabled | default(false) | bool
+
+    - name: Create CA with cert-manager
+      ansible.builtin.include_role:
+        name: cert_manager_ca
+      when: ca_enabled | default(true) | bool
+
+    - name: Create the Connect:Direct certificate
+      ansible.builtin.include_role:
+        name: cert_manager_certificate
+      vars:
+        cert_manager_certificate_name: "{{ cd_cert_secret_name }}"
+        cert_manager_certificate_namespace: "{{ cd_namespace }}"
+        cert_manager_certificate_common_name: "{{ cd_nodename }}"
+        cert_manager_certificate_dns_names:
+          - "{{ cd_nodename }}"
+      when: cd_deploy_enabled | default(true) | bool
+
+    - name: Install Connect:Direct
+      ansible.builtin.include_role:
+        name: cd_deploy
+      vars:
+        cd_cert_manager_secret: "{{ cd_cert_secret_name }}"
+      when: cd_deploy_enabled | default(true) | bool
+
+    - name: Create the Connect:Direct Web Services certificate
+      ansible.builtin.include_role:
+        name: cert_manager_certificate
+      vars:
+        cert_manager_certificate_name: "{{ cdws_cert_secret_name }}"
+        cert_manager_certificate_namespace: "{{ cdws_namespace }}"
+        cert_manager_certificate_common_name: localhost  # same values as cdwsParams.commonName/dnsName/ipAddress
+        cert_manager_certificate_dns_names:
+          - localhost
+        cert_manager_certificate_ip_addresses:
+          - 127.0.0.1
+        cert_manager_certificate_pkcs12_enabled: true
+        cert_manager_certificate_pkcs12_password: "{{ cdws_cacert_password }}"
+      when: cdws_deploy_enabled | default(true) | bool
+
+    - name: Install Connect:Direct Web Services
+      ansible.builtin.include_role:
+        name: cdws_deploy
+      vars:
+        cdws_ca_cert_secret: "{{ cdws_cert_secret_name }}"
+      when: cdws_deploy_enabled | default(true) | bool

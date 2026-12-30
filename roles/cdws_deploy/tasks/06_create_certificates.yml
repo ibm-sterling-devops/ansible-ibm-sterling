@@ -1,51 +1,74 @@
 ---
-# Create Certificate for Connect:Direct on Kubernetes
-# -----------------------------------------------------------------------------
-- name: Check if certificate files already exist
-  ansible.builtin.stat:
-    path: "{{ item }}"
-  register: cert_files_stat
-  loop:
-    - "{{ cdws_cert_key }}"
-    - "{{ cdws_cert_crt }}"
-    - "{{ cdws_cert_pem }}"
-
-- name: Generate self-signed certificate with OpenSSL
-  ansible.builtin.command:
-    cmd: "openssl req -x509 -sha512 -days 3650 -newkey rsa:2048 -new -nodes -keyout {{ cdws_cert_key }} -out {{ cdws_cert_crt }} -subj '/CN={{ cdws_nodename }}'"
-    creates: "{{ cdws_cert_crt }}"
-  register: openssl_result
-  changed_when: openssl_result.rc == 0
-
-- name: Concatenate certificate and key into PEM file
-  ansible.builtin.shell:
-    cmd: "cat {{ cdws_cert_key }} {{ cdws_cert_crt }} > {{ cdws_cert_pem }}"
-    creates: "{{ cdws_cert_pem }}"
-  changed_when: false
-  when: openssl_result.rc == 0
-
-# Create Certificate for Connect:Direct on Kubernetes
-# CD install script only support extensions .crt, .pem and .cer
-# -----------------------------------------------------------------------------
-- name: Create or update Kubernetes secret with certificate files
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: v1
-      kind: Secret
-      metadata:
-        name: "{{ cdws_deploy_cert_secret }}"
+# Certificate source:
+#   - cdws_ca_cert_secret = ""  -> self-signed certificate generated with OpenSSL (default)
+#   - cdws_ca_cert_secret = "x" -> certificate issued by cert-manager (Secret 'x' already created in cdws_namespace);
+#                                  the OpenSSL step is skipped and the Secret is referenced in secret.caCertSecretName
+- name: Check cert-manager secret for Connect:Direct Web Services
+  when: cdws_ca_cert_secret | length > 0
+  block:
+    - name: "Read cert-manager secret '{{ cdws_ca_cert_secret }}'"
+      kubernetes.core.k8s_info:
+        api_version: v1
+        kind: Secret
+        name: "{{ cdws_ca_cert_secret }}"
         namespace: "{{ cdws_namespace }}"
-      data:
-        cdcert.pem: "{{ lookup('file', cdws_cert_pem) | b64encode }}"
+      register: cdws_ca_cert_secret_info
+      no_log: true
 
-- name: Certificate creation summary
-  ansible.builtin.debug:
-    msg:
-      - "Certificate files created:"
-      - "  Private key ........... {{ cdws_cert_key }}"
-      - "  Certificate ........... {{ cdws_cert_crt }}"
-      - "  Combined PEM .......... {{ cdws_cert_pem }}"
-      - "  Kubernetes secret ..... {{ cdws_deploy_cert_secret }}"
+    - name: Fail if the cert-manager secret does not exist
+      ansible.builtin.assert:
+        that:
+          - cdws_ca_cert_secret_info.resources | length > 0
+        fail_msg: "Secret '{{ cdws_ca_cert_secret }}' not found in namespace '{{ cdws_namespace }}'. Create it with role cert_manager_certificate."
 
+- name: Generate self-signed certificate for Connect:Direct Web Services
+  when: cdws_ca_cert_secret | length == 0
+  block:
+    # Create Certificate for Connect:Direct on Kubernetes
+    # -----------------------------------------------------------------------------
+    - name: Check if certificate files already exist
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: cert_files_stat
+      loop:
+        - "{{ cdws_cert_key }}"
+        - "{{ cdws_cert_crt }}"
+        - "{{ cdws_cert_pem }}"
 
+    - name: Generate self-signed certificate with OpenSSL
+      ansible.builtin.command:
+        cmd: "openssl req -x509 -sha512 -days 3650 -newkey rsa:2048 -new -nodes -keyout {{ cdws_cert_key }} -out {{ cdws_cert_crt }} -subj '/CN={{ cdws_nodename }}'"
+        creates: "{{ cdws_cert_crt }}"
+      register: openssl_result
+      changed_when: openssl_result.rc == 0
+
+    - name: Concatenate certificate and key into PEM file
+      ansible.builtin.shell:
+        cmd: "cat {{ cdws_cert_key }} {{ cdws_cert_crt }} > {{ cdws_cert_pem }}"
+        creates: "{{ cdws_cert_pem }}"
+      changed_when: false
+      when: openssl_result.rc == 0
+
+    # Create Certificate for Connect:Direct on Kubernetes
+    # CD install script only support extensions .crt, .pem and .cer
+    # -----------------------------------------------------------------------------
+    - name: Create or update Kubernetes secret with certificate files
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: "{{ cdws_deploy_cert_secret }}"
+            namespace: "{{ cdws_namespace }}"
+          data:
+            cdcert.pem: "{{ lookup('file', cdws_cert_pem) | b64encode }}"
+
+    - name: Certificate creation summary
+      ansible.builtin.debug:
+        msg:
+          - "Certificate files created:"
+          - "  Private key ........... {{ cdws_cert_key }}"
+          - "  Certificate ........... {{ cdws_cert_crt }}"
+          - "  Combined PEM .......... {{ cdws_cert_pem }}"
+          - "  Kubernetes secret ..... {{ cdws_deploy_cert_secret }}"

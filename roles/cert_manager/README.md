@@ -5,8 +5,11 @@ Deploy **Red Hat Certificate Manager Operator** into the target OCP cluster.
 !!! tip
     DO NOT USE 'Community Certificate Manager', STILL NOT WORKING
 
-- Red Hat Certificate Manager Operatos will be installed into the `cert-manager-operator` namespace and the Operand will be created in the `cert-manager` namespace.
-- Community Certificate Manager Operatos will be installed into the `cert-manager-community-operator` namespace and the Operand will be created in the `cert-manager-community` namespace.
+- Red Hat Certificate Manager Operator will be installed into the `cert-manager-operator` namespace and the Operand will be created in the `cert-manager` namespace.
+- Community Certificate Manager Operator will be installed into the `openshift-operators` namespace and the Operand will be created in the `cert-manager-community` namespace.
+
+This role only installs the operator. To create a CA and issue certificates use the roles
+`cert_manager_ca` and `cert_manager_certificate`.
 
 
 Prerequisites
@@ -31,7 +34,7 @@ Choose which flavour of Certificate Manager to install; Red Hat (`redhat`) or Co
 
 - Optional
 - Environment Variable: `CERT_MANAGER_PROVIDER`
-- Default: `community`
+- Default: `redhat`
 
 **Note:** Certificate Manager is a cluster-wide dependency, therefore be really careful when uninstalling it as this might be used by several applications and dependencies installed in the cluster.
 

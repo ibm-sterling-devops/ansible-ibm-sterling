@@ -1,0 +1,44 @@
+---
+- name: "Check mandatory variables for certificate '{{ cert_manager_certificate_name }}'"
+  ansible.builtin.assert:
+    that:
+      - cert_manager_certificate_name | length > 0
+      - cert_manager_certificate_namespace | length > 0
+      - cert_manager_certificate_common_name | length > 0
+      - not cert_manager_certificate_pkcs12_enabled | bool or cert_manager_certificate_pkcs12_password | length > 0
+    fail_msg: >-
+      cert_manager_certificate_name, cert_manager_certificate_namespace and cert_manager_certificate_common_name
+      are required (and cert_manager_certificate_pkcs12_password when PKCS12 is enabled).
+
+- name: "Ensure namespace exists: {{ cert_manager_certificate_namespace }}"
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ cert_manager_certificate_namespace }}"
+
+- name: "Create PKCS12 password secret '{{ cert_manager_certificate_pkcs12_password_secret }}'"
+  no_log: true
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ cert_manager_certificate_pkcs12_password_secret }}"
+        namespace: "{{ cert_manager_certificate_namespace }}"
+      stringData:
+        password: "{{ cert_manager_certificate_pkcs12_password }}"
+  when: cert_manager_certificate_pkcs12_enabled | bool
+
+- name: "Create Certificate {{ cert_manager_certificate_name }}"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'certificate.yml.j2') }}"
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_timeout: "{{ cert_manager_certificate_wait_timeout }}"

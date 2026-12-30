@@ -1,0 +1,59 @@
+---
+# Create a CA with cert-manager:
+#   1. self-signed ClusterIssuer
+#   2. CA Certificate (isCA) signed by the self-signed ClusterIssuer -> Secret with the CA key pair
+#   3. CA ClusterIssuer using that Secret
+# -----------------------------------------------------------------------------
+- name: "Check cert-manager CRDs"
+  kubernetes.core.k8s_info:
+    api_version: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: "{{ item }}"
+  loop:
+    - clusterissuers.cert-manager.io
+    - certificates.cert-manager.io
+  register: cert_manager_ca_crds
+
+- name: "Fail if cert-manager is not installed (run role cert_manager first)"
+  ansible.builtin.fail:
+    msg: "CRD {{ item.item }} not found. Install cert-manager first (role cert_manager)."
+  when: item.resources | length == 0
+  loop: "{{ cert_manager_ca_crds.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: "Create self-signed ClusterIssuer '{{ cert_manager_ca_selfsigned_issuer_name }}'"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'selfsigned-clusterissuer.yml.j2') }}"
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_timeout: 300
+
+- name: "Create CA certificate in namespace {{ cert_manager_ca_namespace }}"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ca-certificate.yml.j2') }}"
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_timeout: 300
+
+- name: "Create CA ClusterIssuer '{{ cert_manager_ca_name }}'"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ca-clusterissuer.yml.j2') }}"
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_timeout: 300
+
+- name: "Display CA information"
+  ansible.builtin.debug:
+    msg:
+      - "CA ClusterIssuer ... {{ cert_manager_ca_name }}"
+      - "CA secret .......... {{ cert_manager_ca_namespace }}/{{ cert_manager_ca_secret_name }}"

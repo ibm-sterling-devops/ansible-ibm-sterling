@@ -33,6 +33,15 @@ roles/ibm/seas/dev
 roles/ibm/ssp/dev
 roles/sb2bi_prebuiltdb_db2/files/*
 
+# Roles under development
+roles/sb2bi_config_sftp
+roles/sb2bi_config_cd
+roles/sb2bi_config_s3
+# scc_deploy: copy-dbdriver via compatibility_matrix (untested; remove after validating with 6.4.3.0)
+# NOTE: .gitignore does not affect files already tracked by git
+roles/scc_deploy/defaults/main.yml
+roles/scc_deploy/templates/values.yaml.j2
+
 roles/ibm/sb2b/dev-*.yml
 roles/ibm/sb2b/edge-routes-*.txt
 roles/ibm/sb2b/service-key_*.json
@@ -45,3 +54,8 @@ downloads
 my-notes
 .env
 .ansible
+
+# Parallel playbook runner and its logs
+run_playbooks_parallel.sh
+logs/
+*.log

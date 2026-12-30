@@ -1,0 +1,43 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: "{{ cert_manager_certificate_name }}"
+  namespace: "{{ cert_manager_certificate_namespace }}"
+spec:
+  secretName: "{{ cert_manager_certificate_secret_name }}"
+  commonName: "{{ cert_manager_certificate_common_name }}"
+  duration: "{{ cert_manager_certificate_duration }}"
+  renewBefore: "{{ cert_manager_certificate_renew_before }}"
+{% if cert_manager_certificate_dns_names | length > 0 %}
+  dnsNames:
+{% for n in cert_manager_certificate_dns_names %}
+    - "{{ n }}"
+{% endfor %}
+{% endif %}
+{% if cert_manager_certificate_ip_addresses | length > 0 %}
+  ipAddresses:
+{% for ip in cert_manager_certificate_ip_addresses %}
+    - "{{ ip }}"
+{% endfor %}
+{% endif %}
+  usages:
+{% for u in cert_manager_certificate_usages %}
+    - "{{ u }}"
+{% endfor %}
+  privateKey:
+    algorithm: "{{ cert_manager_certificate_key_algorithm }}"
+    size: {{ cert_manager_certificate_key_size }}
+    encoding: "{{ cert_manager_certificate_key_encoding }}"
+    rotationPolicy: Always
+{% if cert_manager_certificate_pkcs12_enabled | bool %}
+  keystores:
+    pkcs12:
+      create: true
+      passwordSecretRef:
+        name: "{{ cert_manager_certificate_pkcs12_password_secret }}"
+        key: password
+{% endif %}
+  issuerRef:
+    name: "{{ cert_manager_certificate_issuer_name }}"
+    kind: "{{ cert_manager_certificate_issuer_kind }}"
+    group: cert-manager.io

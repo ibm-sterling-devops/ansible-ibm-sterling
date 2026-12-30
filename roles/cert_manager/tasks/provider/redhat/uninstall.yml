@@ -27,9 +27,11 @@
     state: absent
     api_version: "apiextensions.k8s.io/v1"
     kind: "CustomResourceDefinition"
-    name: "{{ item }}.cert-manager.io"
+    name: "{{ item }}"
   loop:
-    - certificates
-    - certificaterequests
-    - clusterissuers
-    - issuers
+    - certificates.cert-manager.io
+    - certificaterequests.cert-manager.io
+    - clusterissuers.cert-manager.io
+    - issuers.cert-manager.io
+    - challenges.acme.cert-manager.io
+    - orders.acme.cert-manager.io

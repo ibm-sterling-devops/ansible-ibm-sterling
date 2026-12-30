@@ -1,0 +1,20 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: "{{ cert_manager_ca_secret_name }}"
+  namespace: "{{ cert_manager_ca_namespace }}"
+spec:
+  isCA: true
+  commonName: "{{ cert_manager_ca_common_name }}"
+  subject:
+    organizations:
+      - "{{ cert_manager_ca_organization }}"
+  duration: "{{ cert_manager_ca_duration }}"
+  secretName: "{{ cert_manager_ca_secret_name }}"
+  privateKey:
+    algorithm: "{{ cert_manager_ca_key_algorithm }}"
+    size: {{ cert_manager_ca_key_size }}
+  issuerRef:
+    name: "{{ cert_manager_ca_selfsigned_issuer_name }}"
+    kind: ClusterIssuer
+    group: cert-manager.io

@@ -1,0 +1,22 @@
+---
+# Name of the CA ClusterIssuer that will sign the certificates (used by cert_manager_certificate)
+cert_manager_ca_name: "{{ lookup('env', 'CERT_MANAGER_CA_NAME') | default('sterling-ca', true) }}"
+
+# CA subject
+cert_manager_ca_common_name: "{{ lookup('env', 'CERT_MANAGER_CA_COMMON_NAME') | default('Sterling DevOps Root CA', true) }}"
+cert_manager_ca_organization: "{{ lookup('env', 'CERT_MANAGER_CA_ORGANIZATION') | default('IBM Sterling DevOps', true) }}"
+
+# CA validity (Go duration, cert-manager does not accept 'd'; 87600h = 10 years)
+cert_manager_ca_duration: "87600h"
+
+# CA key
+cert_manager_ca_key_algorithm: "RSA"
+cert_manager_ca_key_size: 4096
+
+# Namespace where the CA secret is created. ClusterIssuers look for their secrets in the
+# Cluster Resource Namespace of cert-manager (default 'cert-manager' on Red Hat cert-manager operator).
+cert_manager_ca_namespace: "{{ lookup('env', 'CERT_MANAGER_CLUSTER_RESOURCE_NAMESPACE') | default('cert-manager', true) }}"
+
+# Derived names
+cert_manager_ca_selfsigned_issuer_name: "{{ cert_manager_ca_name }}-selfsigned"
+cert_manager_ca_secret_name: "{{ cert_manager_ca_name }}-secret"

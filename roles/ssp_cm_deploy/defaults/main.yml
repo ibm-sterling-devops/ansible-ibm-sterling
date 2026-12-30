@@ -50,6 +50,12 @@ ssp_cm_use_dynamic_provisioning: false
 
 ssp_cm_generate_certificates: true  # true when run SSPCm and after SSP
 
+# Common certificate issued by cert-manager (customCertificate.commonCert in the chart).
+# Secret in ssp_cm_namespace (PKCS12 'keystore.p12' protected by ssp_commoncert_password, see role cert_manager_certificate).
+# Empty = commonCert disabled (previous behavior). The alias must match the alias inside the keystore.
+ssp_cm_common_cert_secret: "{{ lookup('env', 'SSP_CM_COMMON_CERT_SECRET') | default('', true) }}"
+ssp_cm_common_cert_alias: "{{ lookup('env', 'SSP_CM_COMMON_CERT_ALIAS') | default('', true) }}"
+
 # https://github.com/IBM/charts/tree/master/repo/ibm-helm
 compatibility_matrix:
   6.2.2.0-iFix00-2026-09-10:

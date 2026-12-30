@@ -247,11 +247,11 @@ customCertificate:
   # The Engine, CM, web server, and servlet will use this key-certificate.
   commonCert:
     # Enable/Disable common cert
-    enabled: false
+    enabled: {{ (ssp_cm_common_cert_secret | length > 0) | lower }}
     # Secret name of common certificate
-    secretName: ""
+    secretName: "{{ ssp_cm_common_cert_secret }}"
     # Alias for common certificate
-    alias: ""
+    alias: "{{ ssp_cm_common_cert_alias }}"
     # Custom key cert file will be exported with below name under container and it will be imported into the Engine.
     exportFileName: "exportCommonCert.txt"
     

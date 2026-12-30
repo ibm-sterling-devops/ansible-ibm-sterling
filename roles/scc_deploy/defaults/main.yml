@@ -78,29 +78,41 @@ db2_id: mydb2
 
 # Compatibility Matrix
 # -----------------------------------------------------------------------------
+# copy_dbdriver_*: init container "copy-dbdriver" (JDBC drivers). Values taken from the
+# commented extraInitContainers example of each chart's values.yaml (roles/scc_deploy/files).
 compatibility_matrix:
   6.4.3.0.iFix03_2026-12-11:  # image tag is commented out in chart 4.3.3 values.yaml
     helm_version: "4.3.3"
     image_tag: "6.4.3.0.iFix03_2026-12-11"
-    copy_dbdriver_tag: "2024"
+    copy_dbdriver_repository: "cp.icr.io/cp/ibm-scc/ibmscc_resources"
+    copy_dbdriver_tag: "643"
+    copy_dbdriver_command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.38.7/* /app/conf/"
     kube_version: '>=1.32.0'
   6.4.3.0.iFix02_2026-11-19:
     helm_version: "4.3.2"
     image_tag: "6.4.3.0.iFix02_2026-11-19"
-    copy_dbdriver_tag: "2024"
+    copy_dbdriver_repository: "cp.icr.io/cp/ibm-scc/ibmscc_resources"
+    copy_dbdriver_tag: "643"
+    copy_dbdriver_command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v12.1/v4.38.7/* /app/conf/"
     kube_version: '>=1.32.0'
   6.4.2.0.iFix11_2026-12-11:
     helm_version: "4.2.14"
     image_tag: "6.4.2.0.iFix11_2026-12-11"
-    copy_dbdriver_tag: "2024"
+    copy_dbdriver_repository: "cp.icr.io/cp/ibm-scc/ibmscc_resources"
+    copy_dbdriver_tag: "642"
+    copy_dbdriver_command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/* /app/conf/"
   6.4.2.0.iFix10_2026-11-19:
     helm_version: "4.2.13"
     image_tag: "6.4.2.0.iFix10_2026-11-19"
-    copy_dbdriver_tag: "2024"
+    copy_dbdriver_repository: "cp.icr.io/cp/ibm-scc/ibmscc_resources"
+    copy_dbdriver_tag: "642"
+    copy_dbdriver_command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/* /app/conf/"
   6.4.2.0_2025-11-18:
     helm_version: "4.2.0"
     image_tag: "6.4.2.0_2025-11-18"
-    copy_dbdriver_tag: "2024"
+    copy_dbdriver_repository: "cp.icr.io/cp/ibm-scc/ibmscc_resources"
+    copy_dbdriver_tag: "dbdrivers"
+    copy_dbdriver_command: "cp /ibm/scc/resoures/dbdrivers/db2/luw/v11.5/v4.32.28/* /app/conf/"
 
 # Storage Class Matrix - definition by Cloud Provider
 # -----------------------------------------------------------------------------

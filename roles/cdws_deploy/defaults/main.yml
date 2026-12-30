@@ -44,6 +44,9 @@ cdws_timezone: "{{ lookup('env', 'CDWS_TIMEZONE') | default('America/New_York', 
 cdws_registry_secret: ibm-registry-secret
 cdws_secret: cdws-secret
 cdws_deploy_cert_secret: mycdws-cert-secret
+# Secret (in cdws_namespace) issued by cert-manager (PKCS12 keystore protected by cdws_cacert_password, see role cert_manager_certificate).
+# When set, the OpenSSL certificate is not generated and the Secret is used as secret.caCertSecretName. Empty = previous behavior.
+cdws_ca_cert_secret: "{{ lookup('env', 'CDWS_CA_CERT_SECRET') | default('', true) }}"
 cdws_deploy_values_secret: cdws-helm-values # Secret where the helm values file is saved
 cdws_cert_crt: "{{ my_workdir }}/cdwscert.crt" # CD install script only support extensions .crt, .pem and .cer
 cdws_cert_key: "{{ my_workdir }}/cdwskey.pem"

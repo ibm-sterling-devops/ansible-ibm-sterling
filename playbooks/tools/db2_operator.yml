@@ -1,0 +1,17 @@
+---
+# Deploy the Db2 Operator and create a standard Db2 instance with the BLUDB database
+# ansible-playbook playbooks/tools/db2_operator.yml -e "ibm_catalog_enabled=false"
+- name: Deploy IBM Db2 Operator and a standard Db2 instance (BLUDB)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: ibm_catalog
+      when: ibm_catalog_enabled | default(true) | bool
+
+    - role: db2_operator
+      when: db2_operator_enabled | default(true) | bool
+
+    - role: db2_setup_bludb
+      when: db2_setup_bludb_enabled | default(true) | bool
