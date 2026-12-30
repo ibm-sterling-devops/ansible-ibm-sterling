@@ -2,13 +2,13 @@
 
 Playbook will run by default the version `6.5.0.0-iFix005-2026-11-26` of Connect:Direct (variable `CD_VERSION`, role `cd_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| Connect:Direct            | OpenShift           | Kubernetes          | helm-chart | 
-|---------------------------|---------------------|---------------------|------------|
-| 6.5.0.0-iFix005-2026-11-26| -                   | -                   | 1.5.1      |
-| 6.5.0.0-iFix000-2026-10-13| -                   | -                   | 1.5.0      |
-| 6.4.0.6-iFix031-2026-11-26| -                   | -                   | 1.4.28     |
-| 6.4.0.6-iFix026-2026-10-23| -                   | -                   | 1.4.27     |
-| 6.4.0.5-iFix019-2026-05-22| >= 4.15 and <= 4.20 | >=1.28.0 <1.34.0    | 1.4.19     |
+| Connect:Direct            | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 6.5.0.0-iFix005-2026-11-26| -                   | -                   | 1.5.1      | Yes (default)   |
+| 6.5.0.0-iFix000-2026-10-13| -                   | -                   | 1.5.0      | No              |
+| 6.4.0.6-iFix031-2026-11-26| -                   | -                   | 1.4.28     | No              |
+| 6.4.0.6-iFix026-2026-10-23| -                   | -                   | 1.4.27     | No              |
+| 6.4.0.5-iFix019-2026-05-22| >= 4.15 and <= 4.20 | >=1.28.0 <1.34.0    | 1.4.19     | No              |
 
 ## Preparation
 

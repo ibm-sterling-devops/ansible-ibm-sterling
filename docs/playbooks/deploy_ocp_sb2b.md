@@ -2,13 +2,13 @@
 
 Playbook will run by default the version `6.2.2.2_1` of Sterling B2Bi (variable `SI_VERSION`, role `sb2bi_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| Sterling B2Bi             | OpenShift           | Kubernetes          | helm-chart |
-|---------------------------|---------------------|---------------------|------------|
-| 6.2.2.2_1                 | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.5    |
-| 6.2.2.2                   | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.4    |
-| 6.2.2.1_1                 | >= 4.19 and <= 4.22 | >= 1.33 and <= 1.36 | 3.2.3    |
-| 6.2.2.1                   | >= 4.18 and <= 4.21 | >= 1.33 and <= 1.36 | 3.2.2    |
-| 6.2.2.0                   | >= 4.16 and <= 4.19 | >= 1.31 and <= 1.34 | 3.2.0    |
+| Sterling B2Bi             | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 6.2.2.2_1                 | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.5    | Yes (default)   |
+| 6.2.2.2                   | >= 4.19 and <= 4.22 | >= 1.34 and <= 1.37 | 3.2.4    | No              |
+| 6.2.2.1_1                 | >= 4.19 and <= 4.22 | >= 1.33 and <= 1.36 | 3.2.3    | No              |
+| 6.2.2.1                   | >= 4.18 and <= 4.21 | >= 1.33 and <= 1.36 | 3.2.2    | No              |
+| 6.2.2.0                   | >= 4.16 and <= 4.19 | >= 1.31 and <= 1.34 | 3.2.0    | No              |
 
 
 ## Preparation

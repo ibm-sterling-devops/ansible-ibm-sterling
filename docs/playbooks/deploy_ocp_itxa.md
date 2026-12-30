@@ -2,10 +2,10 @@
 
 Playbook will run by default the version `10.0.1.10-x86_64` of ITXA (variable `ITXA_VERSION`, role `itxa_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| ITXA                      | OpenShift           | Kubernetes          | helm-chart |
-|---------------------------|---------------------|---------------------|------------|
-| 10.0.1.10-x86_64          | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 1.0.4      |
-| 10.0.1.9-x86_64           | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 1.0.2      |
+| ITXA                      | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 10.0.1.10-x86_64          | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 1.0.4      | Yes (default)   |
+| 10.0.1.9-x86_64           | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 1.0.2      | No              |
 
 ## Preparation
 

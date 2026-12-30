@@ -2,13 +2,13 @@
 
 Playbook will run by default the version `6.2.1.2-iFix02-2026-05-25` of Sterling Secure Proxy (variable `SSP_VERSION`, role `ssp_deploy`, `ssp_cm_deploy`, `ssp_ps_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| Sterling Secure Proxy     | OpenShift           | Kubernetes          | helm-chart |
-|---------------------------|---------------------|---------------------|------------|
-| 6.2.2.0-iFix00-2026-09-10  | -                    | >=1.32.0            | 1.7.0    |
-| 6.2.1.3-iFix00-2026-09-02  | -                    | >=1.32.0            | 1.6.8    |
-| 6.2.1.2-iFix02-2026-07-22  | -                    | >=1.32.0            | 1.6.7    |
-| 6.2.1.2-iFix02-2026-05-25  | -                    | >=1.32.0            | 1.6.6    |
-| 6.2.1.1-iFix00-2025-10-15  | >= 4.13 and <= 4.16  | >=1.26.0 <1.34.0    | 1.6.1    |
+| Sterling Secure Proxy     | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 6.2.2.0-iFix00-2026-09-10  | -                    | >=1.32.0            | 1.7.0    | Yes (default)   |
+| 6.2.1.3-iFix00-2026-09-02  | -                    | >=1.32.0            | 1.6.8    | No              |
+| 6.2.1.2-iFix02-2026-07-22  | -                    | >=1.32.0            | 1.6.7    | No              |
+| 6.2.1.2-iFix02-2026-05-25  | -                    | >=1.32.0            | 1.6.6    | No              |
+| 6.2.1.1-iFix00-2025-10-15  | >= 4.13 and <= 4.16  | >=1.26.0 <1.34.0    | 1.6.1    | No              |
 
 ## Preparation
 

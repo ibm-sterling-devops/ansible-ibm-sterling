@@ -2,11 +2,11 @@
 
 Playbook will run by default the version `6.2.4.0.1_standard` of IBM Sterling Partner Engagement Manager (variable `PEM_VERSION`, role `pem_std_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| Sterling PEM              | OpenShift           | Kubernetes          | helm-chart |
-|---------------------------|---------------------|---------------------|------------|
-| 6.2.4.0.1_standard        | >= 4.14             | >= 1.27             | 1.4.2      |
-| 6.2.4_standard            | >= 4.14             | >= 1.27             | 1.4.0      |
-| 6.2.3.2                   | >= 4.14             | >= 1.27             | 1.3.2      |
+| Sterling PEM              | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 6.2.4.0.1_standard        | >= 4.14             | >= 1.27             | 1.4.2      | Yes (default)   |
+| 6.2.4_standard            | >= 4.14             | >= 1.27             | 1.4.0      | No              |
+| 6.2.3.2                   | >= 4.14             | >= 1.27             | 1.3.2      | No              |
 
 
 ## Deploying Sterling PEM Essentials

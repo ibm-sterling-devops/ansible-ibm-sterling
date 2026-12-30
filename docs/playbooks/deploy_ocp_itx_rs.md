@@ -2,9 +2,9 @@
 
 Playbook will run by default the version `10.1.2.0.20231130` of ITX RS (variable `ITX_RS_VERSION`, role `itx_rs_deploy`), but take care of Kubernetes/Openshift version is supported
 
-| ITX RS                    | OpenShift           | Kubernetes          | helm-chart |
-|---------------------------|---------------------|---------------------|------------|
-| 10.1.2.0.20231130         | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 2.1.0      |
+| ITX RS                    | OpenShift           | Kubernetes          | helm-chart | Current version |
+|---------------------------|---------------------|---------------------|------------|-----------------|
+| 10.1.2.0.20231130         | >= 4.13 and <= 4.15 | >=1.26.0 <1.29.0    | 2.1.0      | Yes (default)   |
 
 ## Preparation
 
