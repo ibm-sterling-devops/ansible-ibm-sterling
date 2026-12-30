@@ -1,6 +1,6 @@
 # Deploy IBM Sterling Secure Proxy on OpenShift using Ansible Scripts
 
-Playbook will run by default the version `6.2.1.2-iFix02-2026-05-25` of Sterling Secure Proxy (variable `SSP_VERSION`, role `ssp_deploy`, `ssp_cm_deploy`, `ssp_ps_deploy`), but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.2.2.0-iFix00-2026-09-10` of Sterling Secure Proxy (variable `SSP_VERSION`, role `ssp_deploy`, `ssp_cm_deploy`, `ssp_ps_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Sterling Secure Proxy     | OpenShift           | Kubernetes          | helm-chart | Current version |
 |---------------------------|---------------------|---------------------|------------|-----------------|
@@ -113,7 +113,7 @@ Environment variables for this role:
 |-------------------------------------|-----------------|----------|--------------------------------------------------|
 | ENTITLED_REGISTRY_KEY               | N/A             | Yes      | Entitlement registry key                         |
 | SSP_INSTANCEID                      | N/A             | Yes      | Instance ID for SSP application                  |
-| SSP_VERSION                         | 6.2.1.2-iFix02-2026-05-25 | No       | Version of SSP application                       |
+| SSP_VERSION                         | 6.2.2.0-iFix00-2026-09-10 | No       | Version of SSP application                       |
 | SSP_LICENSE_TYPE                    | non-prod        | No       | License type for SSP application (prod or non-prod) |
 | SSP_SYS_PASSPHRASE                  | Passw0rd@       | No       | System passphrase for SSP application            |
 | SSP_KEYCERT_STORE_PASSPHRASE        | changeit        | No       | Keystore and certificate store passphrase        |
