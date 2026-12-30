@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1471,8 +1499,27 @@
 <td>No</td>
 <td>Admin password for CloudBeaver</td>
 </tr>
+<tr>
+<td>CB_IMAGE</td>
+<td>docker.io/dbeaver/cloudbeaver:26.3.1</td>
+<td>No</td>
+<td>CloudBeaver image</td>
+</tr>
+<tr>
+<td>CB_STORAGE_CLASS</td>
+<td>(cluster default)</td>
+<td>No</td>
+<td>StorageClass of the workspace PVC</td>
+</tr>
+<tr>
+<td>CB_STORAGE_SIZE</td>
+<td>1Gi</td>
+<td>No</td>
+<td>Size of the workspace PVC</td>
+</tr>
 </tbody>
 </table>
+<p>The route is edge TLS (<code>https://&lt;route host&gt;</code>); the URL is printed at the end of the playbook. The admin credentials are only applied on the first start of CloudBeaver (they are stored in the PVC).</p>
 
 
 

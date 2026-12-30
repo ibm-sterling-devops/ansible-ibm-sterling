@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://ibm-sterling-devops.github.io/ansible-ibm-sterling/playbooks/deploy_ocp_cdws/">
       
       
-        <link rel="prev" href="../deploy_ocp_cd/">
+        <link rel="prev" href="../deploy_ocp_cd_glauth/">
       
       
         <link rel="next" href="../deploy_ocp_sb2b/">
@@ -703,6 +703,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -876,6 +904,17 @@
     <span class="md-ellipsis">
       
         Example 2: Provide a custom storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-3-block-storage-readwriteonce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 3: Block storage (ReadWriteOnce)
       
     </span>
   </a>
@@ -1709,6 +1748,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-3-block-storage-readwriteonce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 3: Block storage (ReadWriteOnce)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1752,7 +1802,7 @@
 
 
 <h1 id="deploy-ibm-sterling-connectdirect-webservice-on-openshift-using-ansible-scripts">Deploy IBM Sterling Connect:Direct WebService on OpenShift using Ansible Scripts<a class="headerlink" href="#deploy-ibm-sterling-connectdirect-webservice-on-openshift-using-ansible-scripts" title="Permanent link"></a></h1>
-<p>Playbook will run by default the version <code>6.4.0.8_iFix00-2026-05-22</code> of Connect:Direct WebService (variable <code>CDWS_VERSION</code>, role <code>cdws_deploy</code>), but take care of Kubernetes/Openshift version is supported</p>
+<p>Playbook will run by default the version <code>6.5.0.0_iFix00-2026-10-09</code> of Connect:Direct WebService (variable <code>CDWS_VERSION</code>, role <code>cdws_deploy</code>), but take care of Kubernetes/Openshift version is supported</p>
 <table>
 <thead>
 <tr>
@@ -1855,6 +1905,16 @@ export STORAGE_CLASS_RWX=nfs-csi
 
 ansible-playbook playbooks/deploy_cdws.yml
 </code></pre>
+<h3 id="example-3-block-storage-readwriteonce">Example 3: Block storage (ReadWriteOnce)<a class="headerlink" href="#example-3-block-storage-readwriteonce" title="Permanent link"></a></h3>
+<p>Block storage classes (like <code>ibmc-vpc-block-*</code> on IBM Cloud VPC) do not support <code>ReadWriteMany</code>. Set the PVC access mode to <code>ReadWriteOnce</code>:</p>
+<pre><code class="language-bash">cd ansible-ibm-sterling
+
+export STORAGE_CLASS_RWO=ibmc-vpc-block-metro-10iops-tier
+export STORAGE_CLASS_RWX=ibmc-vpc-block-metro-10iops-tier
+export STORAGE_CLASS_MODE=ReadWriteOnce
+
+ansible-playbook playbooks/deploy_cdws.yml
+</code></pre>
 <h2 id="environment-variable">Environment Variable<a class="headerlink" href="#environment-variable" title="Permanent link"></a></h2>
 <p>Environment variables for this role:</p>
 <table>
@@ -1881,7 +1941,7 @@ ansible-playbook playbooks/deploy_cdws.yml
 </tr>
 <tr>
 <td>CDWS_VERSION</td>
-<td>6.4.0.8_iFix00-2026-05-22</td>
+<td>6.5.0.0_iFix00-2026-10-09</td>
 <td>No</td>
 <td>Version of C:D container to deploy</td>
 </tr>
@@ -1956,6 +2016,12 @@ ansible-playbook playbooks/deploy_cdws.yml
 <td></td>
 <td>No</td>
 <td>Custom Storage Class fo ReadWriteMany</td>
+</tr>
+<tr>
+<td>STORAGE_CLASS_MODE</td>
+<td>ReadWriteMany</td>
+<td>No</td>
+<td>PVC access mode (ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod)</td>
 </tr>
 </tbody>
 </table>

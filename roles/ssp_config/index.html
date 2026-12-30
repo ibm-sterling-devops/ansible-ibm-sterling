@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1412,6 +1440,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Role Variables">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration-switches-and-settings-ssp_cfg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration Switches and Settings (ssp_cfg)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1441,7 +1486,7 @@
 
 
 <h1 id="role-ssp_config">Role ssp_config<a class="headerlink" href="#role-ssp_config" title="Permanent link"></a></h1>
-<p>Configure Sterling Secure Proxy Server application using REST API</p>
+<p>Configure Sterling Secure Proxy Server application (Engine, Policies, Netmaps, Adapters for C:D, SFTP, and HTTP) using the SSP CM REST API.</p>
 <h2 id="role-variables">Role Variables<a class="headerlink" href="#role-variables" title="Permanent link"></a></h2>
 <p>Environment variables for this role:</p>
 <table>
@@ -1455,19 +1500,55 @@
 </thead>
 <tbody>
 <tr>
-<td>SSP_INSTANCEID</td>
-<td>N/A</td>
-<td>Yes</td>
+<td><code>SSP_INSTANCEID</code></td>
+<td><code>dev01</code></td>
+<td>No</td>
 <td>Instance ID for SSP CM application</td>
 </tr>
 <tr>
-<td>SSP_ADMIN_PASSWORD</td>
-<td>Passw0rd@</td>
+<td><code>SSP_ADMIN_USER</code></td>
+<td><code>admin</code></td>
+<td>No</td>
+<td>Admin user for SSP CM application</td>
+</tr>
+<tr>
+<td><code>SSP_ADMIN_PASSWORD</code></td>
+<td><code>Password123!</code></td>
 <td>No</td>
 <td>Admin password for SSP CM application</td>
 </tr>
+<tr>
+<td><code>SSP_CM_URL</code></td>
+<td>N/A</td>
+<td>No</td>
+<td>SSP CM Host/URL (auto-discovered if empty)</td>
+</tr>
+<tr>
+<td><code>SSP_ENGINE_HOST</code></td>
+<td>N/A</td>
+<td>No</td>
+<td>SSP Engine Host (auto-discovered if empty)</td>
+</tr>
+<tr>
+<td><code>SSP_ENGINE_PORT</code></td>
+<td><code>63366</code></td>
+<td>No</td>
+<td>SSP Engine Port</td>
+</tr>
 </tbody>
 </table>
+<h3 id="configuration-switches-and-settings-ssp_cfg">Configuration Switches and Settings (<code>ssp_cfg</code>)<a class="headerlink" href="#configuration-switches-and-settings-ssp_cfg" title="Permanent link"></a></h3>
+<ul>
+<li><code>ssp_cfg.engine.enabled</code>: Enable engine configuration (<code>true</code>)</li>
+<li><code>ssp_cfg.cd</code>: Connect:Direct standalone configuration settings (<code>policy</code>, <code>netmap</code>, <code>adapter</code>, ports, node)</li>
+<li><code>ssp_cfg.cd_b2bi</code>: Connect:Direct B2Bi CDSA configuration settings (<code>policy</code>, <code>netmap</code>, <code>adapter</code>, ports, node)</li>
+<li><code>ssp_cfg.sftp</code>: SFTP configuration settings (<code>policy</code>, <code>netmap</code>, <code>adapter</code>)</li>
+<li><code>ssp_cfg.http</code>: HTTP configuration settings (<code>policy</code>, <code>netmap</code>, <code>adapter</code>)</li>
+<li><code>ssp_cfg.myfg_http</code>: myFileGateway Classic HTTP UI configuration settings</li>
+<li><code>ssp_cfg.myfg_v2</code>: myFileGateway 2.0 UI configuration settings</li>
+<li><code>ssp_cfg.myfg_api</code>: myFileGateway REST API configuration settings</li>
+<li><code>ssp_cfg.myfg_sftp</code>: myFileGateway SFTP mailbox transfer settings</li>
+</ul>
 
 
 

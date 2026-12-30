@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1412,216 +1440,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Role Variables">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#kafka_provider" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_provider
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#red-hat-amq-streams-strimzi-role-variables" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Red Hat AMQ Streams &amp; Strimzi Role Variables
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Red Hat AMQ Streams &amp; Strimzi Role Variables">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#kafka_version" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_version
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_namespace" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_namespace
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_cluster_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_cluster_name
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_cluster_size" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_cluster_size
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_storage_class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_storage_class
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_storage_size" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_storage_size
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#zookeeper_storage_class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        zookeeper_storage_class
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#zookeeper_storage_size" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        zookeeper_storage_size
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_user_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_user_name
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kafka_user_password-supported-in-strimzi-operator-verion-0250-amq-streams-operator-version-2x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        kafka_user_password (supported in Strimzi operator verion 0.25.0 - amq streams operator version 2.x)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#si_instance_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        si_instance_id
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#si_config_dir" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        si_config_dir
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom_labels" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        custom_labels
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#si_instance_id_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        si_instance_id
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#si_config_dir_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        si_config_dir
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom_labels_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        custom_labels
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1673,133 +1491,82 @@
 
 
 <h1 id="kafka">kafka<a class="headerlink" href="#kafka" title="Permanent link"></a></h1>
-<p>Many parts of this role was based from kafka role from ibm-mas project.
-  Thanks David Parker (@durera)</p>
-<p>This role provides support to install a Kafka Cluster using <a href="https://strimzi.io/">Strimzi</a>, <a href="https://www.redhat.com/en/resources/amq-streams-datasheet">Red Hat AMQ Streams</a> and generate configuration that can be directly applied to IBM Sterling.</p>
-<blockquote>
-<p>Both Strimzi and Red Hat AMQ streams component are massively scalable, distributed, and high-performance data streaming platform based on the Apache Kafka project. Both offer a distributed backbone that allows microservices and other applications to share data with high throughput and low latency.</p>
-<p>As more applications move to Kubernetes and Red Hat OpenShift, it is increasingly important to be able to run the communication infrastructure on the same platform. Red Hat OpenShift, as a highly scalable platform, is a natural fit for messaging technologies such as Kafka. The AMQ streams component makes running and managing Apache Kafka OpenShift native through the use of powerful operators that simplify the deployment, configuration, management, and use of Apache Kafka on Red Hat OpenShift.</p>
-<p>The AMQ streams component is part of the Red Hat AMQ family, which also includes the AMQ broker, a longtime innovation leader in Java™ Message Service (JMS) and polyglot messaging, as well as the AMQ interconnect router, a wide-area, peer-to-peer messaging solution. Under the covers, AMQ streams leverages Strimzi's architecture, resources and configurations.</p>
-</blockquote>
-<p><strong>Note:</strong> The SB2BI license does not include entitlement for AMQ streams. The SB2BI Devops Collection supports this Kafka deployment as an example only. Therefore, we recommend the use of Strimzi for an opensource Kafka provider.</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>The role will generate a yaml file containing the definition of a Secret and KafkaCfg resource that can be used to configure the deployed cluster as the SB2BI system Kafka.</p>
-<p>This file can be directly applied using <code>oc apply -f $SI_CONFIG_DIR/kafkacfg-amqstreams-system.yaml</code> or used in conjunction with the role.</p>
-</div>
+<p>Create a Kafka cluster managed by the <a href="https://strimzi.io/">Strimzi</a> operator, for the Sterling Kafka integrations. The operator itself is installed by the role <a href="../strimzi_operator">strimzi_operator</a>, which must run first and must watch <code>kafka_namespace</code> (the operator can run in a different namespace).</p>
+<p>The cluster is created in <strong>KRaft mode</strong> (no ZooKeeper) with one <code>KafkaNodePool</code> (<code>dual-role</code>: controller + broker, 3 replicas), using the <code>kafka.strimzi.io/v1</code> API served by Strimzi 1.x.</p>
+<p>Many parts of this role were based on the kafka role from the ibm-mas project. Thanks David Parker (@durera).</p>
+<p>The role:</p>
+<ol>
+<li>selects the storage class (RWO) for the Kafka volumes;</li>
+<li>creates the namespace, waits for the Strimzi CRDs and reads the Kafka versions supported by the operator (<code>STRIMZI_KAFKA_IMAGES</code> of its ClusterServiceVersion), falling back to the latest one when <code>kafka_version</code> is not supported;</li>
+<li>creates the metrics ConfigMap, PodMonitors, the <code>Kafka</code> + <code>KafkaNodePool</code> resources, the <code>KafkaUser</code> (SCRAM-SHA-512, secret <code>&lt;kafka_user_name&gt;</code>) and, when the Grafana v5 CRDs exist, the dashboards.</li>
+</ol>
+<p>Listeners (<code>small</code>): <code>plain</code> 9092 (internal, no TLS, no authentication), <code>internal</code> 9093 (TLS + SCRAM) and <code>tls</code> 9094 (OpenShift Route, TLS + SCRAM). <code>large</code> has no <code>plain</code> listener.</p>
 <h2 id="role-variables">Role Variables<a class="headerlink" href="#role-variables" title="Permanent link"></a></h2>
-<h3 id="kafka_provider">kafka_provider<a class="headerlink" href="#kafka_provider" title="Permanent link"></a></h3>
-<p>Valid kafka providers are <code>strimzi</code> (opensource), <code>redhat</code> (installs AMQ Streams which requires a license that is not included with Sterling B2BI entitlement)
-- Environment Variable: <code>KAFKA_PROVIDER</code>
-- Default Value: <code>strimzi</code></p>
-<h2 id="red-hat-amq-streams-strimzi-role-variables">Red Hat AMQ Streams &amp; Strimzi Role Variables<a class="headerlink" href="#red-hat-amq-streams-strimzi-role-variables" title="Permanent link"></a></h2>
-<h3 id="kafka_version">kafka_version<a class="headerlink" href="#kafka_version" title="Permanent link"></a></h3>
-<p>The version of Kafka to deploy by the operator. Before changing the kafka_version make the version is supported
-by the <a href="https://access.redhat.com/documentation/en-us/red_hat_amq_streams">amq-streams operator version</a> or <a href="https://strimzi.io/downloads/">strimzi operator version</a>.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_VERSION</code></li>
-<li>Default Value: <code>3.5.0</code> for AMQ Streams and <code>3.7.0</code> for Strimzi.</li>
-</ul>
-<h3 id="kafka_namespace">kafka_namespace<a class="headerlink" href="#kafka_namespace" title="Permanent link"></a></h3>
-<p>The namespace where the operator and Kafka cluster will be deployed.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_NAMESPACE</code></li>
-<li>Default Value: <code>amq-streams</code> for AMQ Streams and <code>strimzi</code> for Strimzi.</li>
-</ul>
-<h3 id="kafka_cluster_name">kafka_cluster_name<a class="headerlink" href="#kafka_cluster_name" title="Permanent link"></a></h3>
-<p>The name of the Kafka cluster that will be created</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_CLUSTER_NAME</code></li>
-<li>Default Value: <code>sterling-kfk</code></li>
-</ul>
-<h3 id="kafka_cluster_size">kafka_cluster_size<a class="headerlink" href="#kafka_cluster_size" title="Permanent link"></a></h3>
-<p>The configuration to apply, there are two configurations available: small and large.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_CLUSTER_SIZE</code></li>
-<li>Default Value: <code>small</code></li>
-</ul>
-<h3 id="kafka_storage_class">kafka_storage_class<a class="headerlink" href="#kafka_storage_class" title="Permanent link"></a></h3>
-<p>The name of the storage class to configure the AMQStreams operator to use for persistent storage in the Kafka cluster.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_STORAGE_CLASS</code></li>
-<li>Default Value: lookup supported storage classes in the cluster</li>
-</ul>
-<h3 id="kafka_storage_size">kafka_storage_size<a class="headerlink" href="#kafka_storage_size" title="Permanent link"></a></h3>
-<p>The size of the storage to configure the AMQStreams operator to use for persistent storage in the Kafka cluster.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_STORAGE_SIZE</code></li>
-<li>Default Value: <code>100Gi</code></li>
-</ul>
-<h3 id="zookeeper_storage_class">zookeeper_storage_class<a class="headerlink" href="#zookeeper_storage_class" title="Permanent link"></a></h3>
-<p>The name of the storage class to configure the AMQStreams operator to use for persistent storage in the Zookeeper cluster.</p>
-<ul>
-<li>Environment Variable: <code>ZOOKEEPER_STORAGE_CLASS</code></li>
-<li>Default Value: lookup supported storage classes in the cluster</li>
-</ul>
-<h3 id="zookeeper_storage_size">zookeeper_storage_size<a class="headerlink" href="#zookeeper_storage_size" title="Permanent link"></a></h3>
-<p>The size of the storage to configure the AMQStreams operator to use for persistent storage in the Zookeeper cluster.</p>
-<ul>
-<li>Environment Variable: <code>ZOOKEEPER_STORAGE_SIZE</code></li>
-<li>Default Value: <code>10Gi</code></li>
-</ul>
-<h3 id="kafka_user_name">kafka_user_name<a class="headerlink" href="#kafka_user_name" title="Permanent link"></a></h3>
-<p>The name of the user to setup in the cluster for SB2BI.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_USER_NAME</code></li>
-<li>Default Value: <code>masuser</code></li>
-</ul>
-<h3 id="kafka_user_password-supported-in-strimzi-operator-verion-0250-amq-streams-operator-version-2x">kafka_user_password (supported in Strimzi operator verion <a href="https://github.com/strimzi/strimzi-kafka-operator/blob/main/CHANGELOG.md#0250">0.25.0</a> - amq streams operator version 2.x)<a class="headerlink" href="#kafka_user_password-supported-in-strimzi-operator-verion-0250-amq-streams-operator-version-2x" title="Permanent link"></a></h3>
-<p>The password of the user to setup in the cluster for SB2BI.</p>
-<ul>
-<li>Environment Variable: <code>KAFKA_USER_PASSWORD</code></li>
-<li>Default Value: a randomly generated password is used if one is not specified</li>
-</ul>
-<h3 id="si_instance_id">si_instance_id<a class="headerlink" href="#si_instance_id" title="Permanent link"></a></h3>
-<p>The instance ID of Maximo Application Suite that the KafkaCfg configuration will target.  If this or <code>si_config_dir</code> are not set then the role will not generate a KafkaCfg template.</p>
-<ul>
-<li>Environment Variable: <code>SI_INSTANCE_ID</code></li>
-<li>Default Value: None</li>
-</ul>
-<h3 id="si_config_dir">si_config_dir<a class="headerlink" href="#si_config_dir" title="Permanent link"></a></h3>
-<p>Local directory to save the generated KafkaCfg resource definition.  This can be used to manually configure a SB2BI instance to connect to the Kafka cluster, or used as an input to the role. If this or <code>si_instance_id</code> are not set then the role will not generate a KafkaCfg template.</p>
-<ul>
-<li>Environment Variable: <code>SI_CONFIG_DIR</code></li>
-<li>Default Value: None</li>
-</ul>
-<h3 id="custom_labels">custom_labels<a class="headerlink" href="#custom_labels" title="Permanent link"></a></h3>
-<p>List of comma separated key=value pairs for setting custom labels on instance specific resources.</p>
-<ul>
-<li>Optional</li>
-<li>Environment Variable: <code>CUSTOM_LABELS</code></li>
-<li>Default Value: None</li>
-</ul>
-<h3 id="si_instance_id_1">si_instance_id<a class="headerlink" href="#si_instance_id_1" title="Permanent link"></a></h3>
-<p>The instance ID of Maximo Application Suite that the KafkaCfg configuration will target.  If this or <code>si_config_dir</code> are not set then the role will not generate a KafkaCfg template.</p>
-<ul>
-<li>Environment Variable: <code>SI_INSTANCE_ID</code></li>
-<li>Default Value: None</li>
-</ul>
-<h3 id="si_config_dir_1">si_config_dir<a class="headerlink" href="#si_config_dir_1" title="Permanent link"></a></h3>
-<p>Local directory to save the generated KafkaCfg resource definition.  This can be used to manually configure a SB2BI instance to connect to the Kafka cluster, or used as an input to the role. If this or <code>si_instance_id</code> are not set then the role will not generate a KafkaCfg template.</p>
-<ul>
-<li>Environment Variable: <code>SI_CONFIG_DIR</code></li>
-<li>Default Value: None</li>
-</ul>
-<h3 id="custom_labels_1">custom_labels<a class="headerlink" href="#custom_labels_1" title="Permanent link"></a></h3>
-<p>List of comma separated key=value pairs for setting custom labels on instance specific resources.</p>
-<ul>
-<li>Optional</li>
-<li>Environment Variable: <code>CUSTOM_LABELS</code></li>
-<li>Default Value: None</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kafka_version</code></td>
+<td><code>KAFKA_VERSION</code></td>
+<td><code>4.3.2</code></td>
+<td>Kafka version; replaced by the latest version supported by the installed operator if unsupported</td>
+</tr>
+<tr>
+<td><code>kafka_namespace</code></td>
+<td><code>KAFKA_NAMESPACE</code></td>
+<td><code>sterling-kafka-strimzi</code></td>
+<td>Namespace of the Kafka cluster (must be watched by the operator)</td>
+</tr>
+<tr>
+<td><code>kafka_cluster_name</code></td>
+<td><code>KAFKA_CLUSTER_NAME</code></td>
+<td><code>sterling-kfk</code></td>
+<td>Kafka cluster name</td>
+</tr>
+<tr>
+<td><code>kafka_cluster_size</code></td>
+<td><code>KAFKA_CLUSTER_SIZE</code></td>
+<td><code>small</code></td>
+<td><code>small</code> (4Gi, 500m request / 2 CPU limit per node) or <code>large</code> (8Gi / 4 CPU per node)</td>
+</tr>
+<tr>
+<td><code>kafka_storage_class</code></td>
+<td><code>KAFKA_STORAGE_CLASS</code></td>
+<td>auto-detected (<code>storage_class_matrix</code>)</td>
+<td>Storage class of the Kafka volumes</td>
+</tr>
+<tr>
+<td><code>kafka_storage_size</code></td>
+<td><code>KAFKA_STORAGE_SIZE</code></td>
+<td><code>100Gi</code></td>
+<td>Size of each Kafka volume</td>
+</tr>
+<tr>
+<td><code>kafka_user_name</code></td>
+<td><code>KAFKA_USER_NAME</code></td>
+<td><code>siuser</code></td>
+<td>Kafka user</td>
+</tr>
+<tr>
+<td><code>kafka_user_password</code></td>
+<td><code>KAFKA_USER_PASSWORD</code></td>
+<td>random</td>
+<td>Kafka user password (an existing secret is reused)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="example-playbook">Example Playbook<a class="headerlink" href="#example-playbook" title="Permanent link"></a></h2>
 <pre><code class="language-yaml">- hosts: localhost
   any_errors_fatal: true
-  vars:
-    # Generate a KafkaCfg template
-    si_instance_id: masinst1
-    si_config_dir: ~/masconfig
   roles:
+    - strimzi_operator
     - kafka
 </code></pre>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link"></a></h2>

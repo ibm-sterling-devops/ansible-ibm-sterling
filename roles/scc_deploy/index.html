@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1414,6 +1442,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1521,6 +1560,24 @@
 <td>Email password for SCC application</td>
 </tr>
 <tr>
+<td>SCC_USERKEY</td>
+<td>passw0rd</td>
+<td>No</td>
+<td>User key (<code>.userKey</code> of the SCC secret)</td>
+</tr>
+<tr>
+<td>SCC_PVC_SIZE</td>
+<td>2Gi</td>
+<td>No</td>
+<td>Size of the CCM and user-inputs PVCs</td>
+</tr>
+<tr>
+<td>SCC_SKIP_HELM</td>
+<td>false</td>
+<td>No</td>
+<td>Generate secrets/values but do not run <code>helm install</code></td>
+</tr>
+<tr>
 <td>SCC_DBVENDOR</td>
 <td>N/A</td>
 <td>No</td>
@@ -1618,6 +1675,13 @@
 </tr>
 </tbody>
 </table>
+<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link"></a></h2>
+<p>The database facts (<code>scc_dbvendor</code>, <code>scc_dbhost</code>, <code>scc_dbport</code>, <code>scc_dbname</code>, <code>scc_dbuser</code>, <code>scc_dbpassword</code>) come from, in this order:</p>
+<ol>
+<li>Db2 Operator: <code>scc_setup_db2operator</code> exports them and sets <code>scc_db2operator: true</code> (see <code>playbooks/deploy_scc_db2_operator.yml</code>).</li>
+<li>Helm Db2 (<code>scc_deploy_db2</code> + <code>scc_setup_db2</code>): looked up in the namespace <code>ibm-scc-&lt;id&gt;-db2</code> (or <code>DB2_NAMESPACE</code>).</li>
+<li>Any other database: the <code>SCC_DB*</code> environment variables.</li>
+</ol>
 
 
 

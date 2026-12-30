@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1564,9 +1592,11 @@
 <p>DO NOT USE 'Community Certificate Manager', STILL NOT WORKING</p>
 </div>
 <ul>
-<li>Red Hat Certificate Manager Operatos will be installed into the <code>cert-manager-operator</code> namespace and the Operand will be created in the <code>cert-manager</code> namespace.</li>
-<li>Community Certificate Manager Operatos will be installed into the <code>cert-manager-community-operator</code> namespace and the Operand will be created in the <code>cert-manager-community</code> namespace.</li>
+<li>Red Hat Certificate Manager Operator will be installed into the <code>cert-manager-operator</code> namespace and the Operand will be created in the <code>cert-manager</code> namespace.</li>
+<li>Community Certificate Manager Operator will be installed into the <code>openshift-operators</code> namespace and the Operand will be created in the <code>cert-manager-community</code> namespace.</li>
 </ul>
+<p>This role only installs the operator. To create a CA and issue certificates use the roles
+<code>cert_manager_ca</code> and <code>cert_manager_certificate</code>.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link"></a></h2>
 <h3 id="red-hat-certificate-manager">Red Hat Certificate Manager<a class="headerlink" href="#red-hat-certificate-manager" title="Permanent link"></a></h3>
 <p>You must have already installed the <strong>Red Hat Operators</strong> CatalogSource.</p>
@@ -1585,7 +1615,7 @@
 <ul>
 <li>Optional</li>
 <li>Environment Variable: <code>CERT_MANAGER_PROVIDER</code></li>
-<li>Default: <code>community</code></li>
+<li>Default: <code>redhat</code></li>
 </ul>
 <p><strong>Note:</strong> Certificate Manager is a cluster-wide dependency, therefore be really careful when uninstalling it as this might be used by several applications and dependencies installed in the cluster.</p>
 <h2 id="example-playbook">Example Playbook<a class="headerlink" href="#example-playbook" title="Permanent link"></a></h2>

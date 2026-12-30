@@ -697,6 +697,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../playbooks/deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../playbooks/deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1443,6 +1471,7 @@
 <h1 id="role-cd_deploy">Role cd_deploy<a class="headerlink" href="#role-cd_deploy" title="Permanent link"></a></h1>
 <p>Deploy Connect:direct</p>
 <h2 id="role-variables">Role Variables<a class="headerlink" href="#role-variables" title="Permanent link"></a></h2>
+<p>The helm values file used in the install is saved in the Secret <code>cd-helm-values</code> (key <code>values.yml</code>) of the C:D namespace.</p>
 <p>Environment variables for this role:</p>
 <table>
 <thead>
@@ -1474,7 +1503,7 @@
 </tr>
 <tr>
 <td>CD_VERSION</td>
-<td>6.3.0.3_ifix003</td>
+<td>6.5.0.0-iFix005-2026-11-26</td>
 <td>No</td>
 <td>Version of C:D container to deploy</td>
 </tr>
@@ -1513,6 +1542,12 @@
 <td>-</td>
 <td>No</td>
 <td>Storage class to be used for the container</td>
+</tr>
+<tr>
+<td>STORAGE_CLASS_MODE</td>
+<td>ReadWriteMany</td>
+<td>No</td>
+<td>PVC access mode (ReadWriteMany, ReadWriteOnce, ReadOnlyMany or ReadWriteOncePod)</td>
 </tr>
 <tr>
 <td>CD_STORAGE_CAPACITY</td>

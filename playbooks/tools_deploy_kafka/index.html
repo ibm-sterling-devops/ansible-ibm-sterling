@@ -703,6 +703,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../deploy_ocp_cd_glauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../deploy_ocp_cdws/" class="md-nav__link">
         
   
@@ -1270,15 +1298,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deploy-cloud-beaver" class="md-nav__link">
+  <a href="#deploy-kafka" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deploy Cloud beaver
+        Deploy Kafka
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Deploy Cloud beaver">
+    <nav class="md-nav" aria-label="Deploy Kafka">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1294,6 +1322,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kafka-url-services-and-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kafka URL (services and route)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kafka-user-and-password-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kafka user and password (Secret)
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1599,15 +1649,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deploy-cloud-beaver" class="md-nav__link">
+  <a href="#deploy-kafka" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deploy Cloud beaver
+        Deploy Kafka
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Deploy Cloud beaver">
+    <nav class="md-nav" aria-label="Deploy Kafka">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1623,6 +1673,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kafka-url-services-and-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kafka URL (services and route)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kafka-user-and-password-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kafka user and password (Secret)
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1664,7 +1736,7 @@
 
 
 <h1 id="deploy-kafka-on-openshift-using-ansible-scripts">Deploy Kafka on OpenShift using Ansible Scripts<a class="headerlink" href="#deploy-kafka-on-openshift-using-ansible-scripts" title="Permanent link"></a></h1>
-<p>Using Strimzi or Redhat operator</p>
+<p>Using the Strimzi operator (Kafka in KRaft mode, no ZooKeeper)</p>
 <h2 id="preparation">Preparation<a class="headerlink" href="#preparation" title="Permanent link"></a></h2>
 <h4 id="1-login-on-openshift">1. Login on OpenShift<a class="headerlink" href="#1-login-on-openshift" title="Permanent link"></a></h4>
 <p>Do a login in Openshift console and run the command:</p>
@@ -1679,14 +1751,93 @@
 
 export ANSIBLE_CONFIG=./ansible.cfg 
 </code></pre>
-<h2 id="deploy-cloud-beaver">Deploy Cloud beaver<a class="headerlink" href="#deploy-cloud-beaver" title="Permanent link"></a></h2>
+<h2 id="deploy-kafka">Deploy Kafka<a class="headerlink" href="#deploy-kafka" title="Permanent link"></a></h2>
 <h4 id="1-run-the-playbook">1. Run the Playbook<a class="headerlink" href="#1-run-the-playbook" title="Permanent link"></a></h4>
-<p>To run playbook the playbook</p>
+<p>To run the playbook</p>
 <pre><code class="language-bash">ansible-playbook playbooks/tools/kafka.yml
+</code></pre>
+<p>The playbook runs two roles: <a href="../../roles/strimzi_operator">strimzi_operator</a> (installs the operator) and <a href="../../roles/kafka">kafka</a> (creates the Kafka cluster). To run only one of them:</p>
+<pre><code class="language-bash">ansible-playbook playbooks/tools/kafka.yml -e kafka_enabled=false            # only the operator
+ansible-playbook playbooks/tools/kafka.yml -e strimzi_operator_enabled=false # only the Kafka cluster
+</code></pre>
+<p>The operator runs in the namespace <code>strimzi-operators</code> (<code>STRIMZI_OPERATOR_NAMESPACE</code>) and watches the Kafka namespace (<code>KAFKA_NAMESPACE</code>, default <code>sterling-kafka-strimzi</code>):</p>
+<pre><code class="language-bash">STRIMZI_OPERATOR_NAMESPACE=strimzi-operators KAFKA_NAMESPACE=sterling-kafka-strimzi \
+  ansible-playbook playbooks/tools/kafka.yml
+</code></pre>
+<h2 id="kafka-url-services-and-route">Kafka URL (services and route)<a class="headerlink" href="#kafka-url-services-and-route" title="Permanent link"></a></h2>
+<p>Defaults: namespace <code>sterling-kafka-strimzi</code> (<code>KAFKA_NAMESPACE</code>) and cluster <code>sterling-kfk</code> (<code>KAFKA_CLUSTER_NAME</code>).</p>
+<pre><code class="language-bash">export KAFKA_NAMESPACE=sterling-kafka-strimzi
+export KAFKA_CLUSTER_NAME=sterling-kfk
+
+oc get svc -n $KAFKA_NAMESPACE | grep bootstrap
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Address</th>
+<th>Port</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inside the cluster, no TLS (<code>small</code> only)</td>
+<td><code>&lt;cluster&gt;-kafka-bootstrap.&lt;namespace&gt;.svc</code></td>
+<td>9092</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Inside the cluster, TLS</td>
+<td><code>&lt;cluster&gt;-kafka-bootstrap.&lt;namespace&gt;.svc</code></td>
+<td>9093</td>
+<td>TLS + SCRAM-SHA-512</td>
+</tr>
+<tr>
+<td>Outside the cluster (OpenShift route)</td>
+<td><code>oc get route</code> host</td>
+<td>443</td>
+<td>TLS + SCRAM-SHA-512</td>
+</tr>
+</tbody>
+</table>
+<p>Bootstrap server from the service (cluster internal):</p>
+<pre><code class="language-bash">echo &quot;$(oc get svc ${KAFKA_CLUSTER_NAME}-kafka-bootstrap -n $KAFKA_NAMESPACE -o jsonpath='{.metadata.name}.{.metadata.namespace}.svc'):9092&quot;
+# sterling-kfk-kafka-bootstrap.sterling-kafka-strimzi.svc:9092
+</code></pre>
+<p>External bootstrap host (route) - use it with port <code>443</code>:</p>
+<pre><code class="language-bash">oc get route -n $KAFKA_NAMESPACE ${KAFKA_CLUSTER_NAME}-kafka-tls-bootstrap -o jsonpath='{.spec.host}'
+</code></pre>
+<p>The same values are in the Kafka status: <code>oc get kafka $KAFKA_CLUSTER_NAME -n $KAFKA_NAMESPACE -o jsonpath='{range .status.listeners[*]}{.name}{" "}{.addresses[0].host}:{.addresses[0].port}{"\n"}{end}'</code></p>
+<h2 id="kafka-user-and-password-secret">Kafka user and password (Secret)<a class="headerlink" href="#kafka-user-and-password-secret" title="Permanent link"></a></h2>
+<p>The role creates the <code>KafkaUser</code> <code>siuser</code> (<code>KAFKA_USER_NAME</code>, SCRAM-SHA-512). The Strimzi User Operator stores its credentials in a Secret with the <strong>same name as the user</strong>, in the Kafka namespace.</p>
+<pre><code class="language-bash">export KAFKA_USER_NAME=siuser
+
+# user name
+oc get secret $KAFKA_USER_NAME -n $KAFKA_NAMESPACE -o jsonpath='{.metadata.name}{&quot;\n&quot;}'
+
+# password
+oc get secret $KAFKA_USER_NAME -n $KAFKA_NAMESPACE -o jsonpath='{.data.password}' | base64 -d; echo
+
+# ready-to-use JAAS line (org.apache.kafka.common.security.scram.ScramLoginModule ...)
+oc get secret $KAFKA_USER_NAME -n $KAFKA_NAMESPACE -o jsonpath='{.data.sasl\.jaas\.config}' | base64 -d; echo
+</code></pre>
+<p>The password is random unless <code>KAFKA_USER_PASSWORD</code> is set before running the playbook. The role also keeps <code>&lt;cluster&gt;-credentials</code> (<code>username</code> and <code>password</code>) which is the source of the user password.</p>
+<p>CA certificate to trust for the TLS listeners (9093 / route):</p>
+<pre><code class="language-bash">oc get secret ${KAFKA_CLUSTER_NAME}-cluster-ca-cert -n $KAFKA_NAMESPACE -o jsonpath='{.data.ca\.crt}' | base64 -d &gt; kafka-ca.crt
+</code></pre>
+<p>Client properties (TLS + SCRAM) :</p>
+<pre><code class="language-properties">bootstrap.servers=&lt;bootstrap host&gt;:&lt;port&gt;
+security.protocol=SASL_SSL
+sasl.mechanism=SCRAM-SHA-512
+sasl.jaas.config=&lt;value of the sasl.jaas.config key&gt;
+ssl.truststore.type=PEM
+ssl.truststore.location=kafka-ca.crt
 </code></pre>
 <h2 id="environment-variable">Environment Variable<a class="headerlink" href="#environment-variable" title="Permanent link"></a></h2>
 <p>For all environment variables</p>
 <ul>
+<li>Role <a href="../../roles/strimzi_operator">strimzi_operator</a></li>
 <li>Role <a href="../../roles/kafka">kafka</a></li>
 </ul>
 

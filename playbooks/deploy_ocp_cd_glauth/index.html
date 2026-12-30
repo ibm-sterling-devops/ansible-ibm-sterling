@@ -1,0 +1,2351 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://ibm-sterling-devops.github.io/ansible-ibm-sterling/playbooks/deploy_ocp_cd_glauth/">
+      
+      
+        <link rel="prev" href="../deploy_ocp_cd/">
+      
+      
+        <link rel="next" href="../deploy_ocp_cdws/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Connect:Direct 6.x with GLAuth (LDAP) - IBM Sterling Devops Ansible</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#deploy-ibm-sterling-connectdirect-with-ldap-glauth-on-openshift-using-ansible-scripts" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="IBM Sterling Devops Ansible" class="md-header__button md-logo" aria-label="IBM Sterling Devops Ansible" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            IBM Sterling Devops Ansible
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Connect:Direct 6.x with GLAuth (LDAP)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ibm-sterling-devops/ansible-ibm-sterling" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../deploy_ocp_cd/" class="md-tabs__link">
+          
+  
+  
+  Deploy on RedHat OpenShift
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../setup_cd/" class="md-tabs__link">
+          
+  
+  
+  Standard Install
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tools_deploy_cloudbeaver/" class="md-tabs__link">
+          
+  
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../all_roles/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  All Roles
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../others/known_problems/" class="md-tabs__link">
+          
+  
+  
+  Others
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="IBM Sterling Devops Ansible" class="md-nav__button md-logo" aria-label="IBM Sterling Devops Ansible" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    IBM Sterling Devops Ansible
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ibm-sterling-devops/ansible-ibm-sterling" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements-macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MacOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements-rh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Redhat Linux
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements-ubuntu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ubuntu Linux
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements-windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MS Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy on RedHat OpenShift
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deploy on RedHat OpenShift
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_cd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct 6.x with GLAuth (LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preparation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-ibm-entitled-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. IBM Entitled Registry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-login-on-openshift" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Login on OpenShift
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-cloning-ansible-ibm-sterling-from-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cloning ansible-ibm-sterling from git
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-set-roles-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Set roles path
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-connectdirect-with-glauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy Connect:Direct with GLAuth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bind-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bind password
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and Groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ldap-values-used-by-connectdirect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP values used by Connect:Direct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-1-change-namespaces-cd-node-name-and-base-dn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 1: Change namespaces, C:D node name and base DN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-2-define-the-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 2: Define the passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-3-using-custom-storage-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 3: Using Custom Storage Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_cdws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect:Direct WebServices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_sb2b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling B2B Integrator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_scc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling Control Center Monitor/Director (CCM/CCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_ssp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling Secure Proxy Server (SSP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_pem_essentials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling Partner Engagement Manager Essentials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_pem_standard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling Partner Engagement Manager Standard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_seas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sterling External Authentication Server (SEAS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_itx_rs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IBM Sterling Transformation Server (ITX RS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deploy_ocp_itxa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IBM Sterling Transformation Advanced (ITXA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standard Install
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Standard Install
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup_cd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install IBM Connect:Direct 6.2.x
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup_b2b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install IBM Sterling B2B Integrator 6.1.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools_deploy_cloudbeaver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CloudBeaver CE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools_deploy_kafka/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kafka
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools_deploy_kowl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kowl
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools_deploy_minio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MinIO S3 storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools_deploy_openldap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy OpenLDAP as LDAP Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../all_roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All Roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Others
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Others
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../others/known_problems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known Problems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preparation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-ibm-entitled-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. IBM Entitled Registry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-login-on-openshift" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Login on OpenShift
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-cloning-ansible-ibm-sterling-from-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cloning ansible-ibm-sterling from git
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-set-roles-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Set roles path
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-connectdirect-with-glauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy Connect:Direct with GLAuth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bind-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bind password
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and Groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ldap-values-used-by-connectdirect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP values used by Connect:Direct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-1-change-namespaces-cd-node-name-and-base-dn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 1: Change namespaces, C:D node name and base DN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-2-define-the-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 2: Define the passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-3-using-custom-storage-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 3: Using Custom Storage Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="deploy-ibm-sterling-connectdirect-with-ldap-glauth-on-openshift-using-ansible-scripts">Deploy IBM Sterling Connect:Direct with LDAP (GLAuth) on OpenShift using Ansible Scripts<a class="headerlink" href="#deploy-ibm-sterling-connectdirect-with-ldap-glauth-on-openshift-using-ansible-scripts" title="Permanent link"></a></h1>
+<p>Playbook <code>playbooks/deploy_cd_glauth.yml</code> deploys <a href="https://github.com/glauth/glauth">GLAuth</a>, a lightweight LDAP server (role <code>cd_glauth</code>), and then deploys Connect:Direct (role <code>cd_deploy</code>) with the <code>ldap</code> section of the helm chart pointing to GLAuth.</p>
+<p>Connect:Direct version is the same as in <a href="../deploy_ocp_cd/">Connect:Direct 6.x</a> (variable <code>CD_VERSION</code>, role <code>cd_deploy</code>). Check that page for the supported OpenShift/Kubernetes versions.</p>
+<p>GLAuth uses the image <code>docker.io/glauth/glauth:v2.5.5</code>. Users and groups are defined in the role, so it does not need a database or storage.</p>
+<h2 id="preparation">Preparation<a class="headerlink" href="#preparation" title="Permanent link"></a></h2>
+<h3 id="1-ibm-entitled-registry">1. IBM Entitled Registry<a class="headerlink" href="#1-ibm-entitled-registry" title="Permanent link"></a></h3>
+<p>You must have <strong>kubectl</strong>, <strong>oc</strong>, <strong>git</strong> and <strong>ansible</strong> installed in your machine</p>
+<p>Log in the <a href="https://myibm.ibm.com/products-services/containerlibrary">IBM Container software library</a> with the IBMid and password that are associated with the entitled software. Click <strong>Get entitlement key</strong>. With key export variable</p>
+<pre><code class="language-bash">export ENTITLED_REGISTRY_KEY=&lt;entitlement_key&gt;
+</code></pre>
+<h3 id="2-login-on-openshift">2. Login on OpenShift<a class="headerlink" href="#2-login-on-openshift" title="Permanent link"></a></h3>
+<p>Access the OpenShift console and click on your user icon in the upper-right corner to retrieve your login command.</p>
+<p><img alt="Copy Login" src="../images/get_oc_login.png" /></p>
+<p>Click on <strong>Display Token</strong>, and copy the oc login command and paste it into your terminal. Sample:</p>
+<pre><code class="language-bash">oc login --token=sha256~P...k --server=https://c....containers.cloud.xxx.com:31234
+</code></pre>
+<h3 id="3-cloning-ansible-ibm-sterling-from-git">3. Cloning ansible-ibm-sterling from git<a class="headerlink" href="#3-cloning-ansible-ibm-sterling-from-git" title="Permanent link"></a></h3>
+<pre><code class="language-bash">git clone https://github.com/ibm-sterling-devops/ansible-ibm-sterling.git
+</code></pre>
+<h3 id="4-set-roles-path">4. Set roles path<a class="headerlink" href="#4-set-roles-path" title="Permanent link"></a></h3>
+<p>To run playbook the playbook</p>
+<pre><code class="language-bash">cd ansible-ibm-sterling
+
+export ANSIBLE_CONFIG=./ansible.cfg 
+</code></pre>
+<h2 id="deploy-connectdirect-with-glauth">Deploy Connect:Direct with GLAuth<a class="headerlink" href="#deploy-connectdirect-with-glauth" title="Permanent link"></a></h2>
+<p>1) Define C:D node name</p>
+<pre><code class="language-bash">export CD_NODENAME=CDNODE01
+</code></pre>
+<p>2) To run the playbook</p>
+<pre><code class="language-bash">ansible-playbook playbooks/deploy_cd_glauth.yml
+</code></pre>
+<p>Check the namespaces:</p>
+<ul>
+<li><strong>sterling-cdnode01-glauth</strong>: GLAuth (service <code>glauth-svc</code>)</li>
+<li><strong>sterling-cdnode01-dev</strong>: Connect:Direct. The C:D node name will be <strong>CDNODE01</strong></li>
+</ul>
+<h2 id="bind-password">Bind password<a class="headerlink" href="#bind-password" title="Permanent link"></a></h2>
+<p>The password of the bind user <code>ldapbind01</code>, used by Connect:Direct to search the directory, is chosen in this order:</p>
+<ol>
+<li>Environment variable <code>GLAUTH_BIND_PASSW0RD</code></li>
+<li>Password already stored in the Secret <code>glauth-bind-credentials</code> (keys <code>username</code> and <code>password</code>), so running the playbook again keeps the same password</li>
+<li>A new random password of 24 alphanumeric characters</li>
+</ol>
+<p>The password is printed in the summary of the role <code>cd_glauth</code>. To read it later:</p>
+<pre><code class="language-bash">oc get secret glauth-bind-credentials -n sterling-cdnode01-glauth -o jsonpath='{.data.password}' | base64 -d
+</code></pre>
+<h2 id="users-and-groups">Users and Groups<a class="headerlink" href="#users-and-groups" title="Permanent link"></a></h2>
+<p>The DN of a user is <code>cn=&lt;user&gt;,ou=&lt;primary group&gt;,ou=users,&lt;GLAUTH_BASE_DN&gt;</code>. Sample with the default base DN <code>dc=company,dc=com</code>:</p>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Primary group</th>
+<th>Password</th>
+<th>DN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ldapbind01</td>
+<td>svcaccts</td>
+<td><code>GLAUTH_BIND_PASSW0RD</code></td>
+<td>cn=ldapbind01,ou=svcaccts,ou=users,dc=company,dc=com</td>
+</tr>
+<tr>
+<td>cdadmin01</td>
+<td>cdadmins</td>
+<td><code>GLAUTH_UNIVERSAL_PASSW0RD</code></td>
+<td>cn=cdadmin01,ou=cdadmins,ou=users,dc=company,dc=com</td>
+</tr>
+<tr>
+<td>cduser01</td>
+<td>cdusers</td>
+<td><code>GLAUTH_UNIVERSAL_PASSW0RD</code></td>
+<td>cn=cduser01,ou=cdusers,ou=users,dc=company,dc=com</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>gidnumber</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>svcaccts</td>
+<td>6500</td>
+</tr>
+<tr>
+<td>cdadmins</td>
+<td>6505</td>
+</tr>
+<tr>
+<td>cdusers</td>
+<td>6510</td>
+</tr>
+<tr>
+<td>siadmins</td>
+<td>6515</td>
+</tr>
+<tr>
+<td>siusers</td>
+<td>6520</td>
+</tr>
+</tbody>
+</table>
+<p>To add users or groups, change <code>glauth_users</code> and <code>glauth_groups</code> in <code>roles/cd_glauth/defaults/main.yml</code>.</p>
+<h2 id="ldap-values-used-by-connectdirect">LDAP values used by Connect:Direct<a class="headerlink" href="#ldap-values-used-by-connectdirect" title="Permanent link"></a></h2>
+<p>The playbook sets these variables of the role <code>cd_deploy</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cd_ldap_enabled</td>
+<td>true</td>
+</tr>
+<tr>
+<td>cd_ldap_host</td>
+<td>glauth-svc.<code>&lt;GLAUTH_NAMESPACE&gt;</code>.svc.cluster.local</td>
+</tr>
+<tr>
+<td>cd_ldap_port</td>
+<td>389</td>
+</tr>
+<tr>
+<td>cd_ldap_domain</td>
+<td><code>&lt;GLAUTH_BASE_DN&gt;</code></td>
+</tr>
+<tr>
+<td>cd_ldap_tls</td>
+<td>false</td>
+</tr>
+<tr>
+<td>cd_ldap_default_bind_dn</td>
+<td>cn=ldapbind01,ou=svcaccts,ou=users,<code>&lt;GLAUTH_BASE_DN&gt;</code></td>
+</tr>
+<tr>
+<td>cd_ldap_default_authtok_type</td>
+<td>password</td>
+</tr>
+<tr>
+<td>cd_ldap_default_authtok</td>
+<td>the password of <code>ldapbind01</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Notes:</strong></p>
+<ul>
+<li>LDAP support in the Connect:Direct container is only available when it runs under a custom SCC or baseline PSS.</li>
+<li>GLAuth in this role exposes only plain LDAP (port 389), without LDAPS.</li>
+</ul>
+<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link"></a></h2>
+<h3 id="example-1-change-namespaces-cd-node-name-and-base-dn">Example 1: Change namespaces, C:D node name and base DN<a class="headerlink" href="#example-1-change-namespaces-cd-node-name-and-base-dn" title="Permanent link"></a></h3>
+<pre><code class="language-bash">cd ansible-ibm-sterling
+
+export GLAUTH_NAMESPACE=sterling-ldap
+export GLAUTH_BASE_DN=dc=mycompany,dc=com
+export CD_NAMESPACE=sterling-cdcompany01-prod
+export CD_NODENAME=COMPANY01
+
+ansible-playbook playbooks/deploy_cd_glauth.yml
+</code></pre>
+<h3 id="example-2-define-the-passwords">Example 2: Define the passwords<a class="headerlink" href="#example-2-define-the-passwords" title="Permanent link"></a></h3>
+<pre><code class="language-bash">cd ansible-ibm-sterling
+
+export GLAUTH_BIND_PASSW0RD=MyBindPassw0rd
+export GLAUTH_UNIVERSAL_PASSW0RD=MyUserPassw0rd
+
+ansible-playbook playbooks/deploy_cd_glauth.yml
+</code></pre>
+<h3 id="example-3-using-custom-storage-classes">Example 3: Using Custom Storage Classes<a class="headerlink" href="#example-3-using-custom-storage-classes" title="Permanent link"></a></h3>
+<p>To use custom storage for Connect:Direct, you must provide two variables:
+- <code>STORAGE_CLASS_RWO</code> - Storage class with ReadWriteOnce access mode
+- <code>STORAGE_CLASS_RWX</code> - Storage class with ReadWriteMany access mode</p>
+<pre><code class="language-bash">cd ansible-ibm-sterling
+
+export STORAGE_CLASS_RWO=ibmc-file-gold
+export STORAGE_CLASS_RWX=ibmc-file-gold
+
+ansible-playbook playbooks/deploy_cd_glauth.yml
+</code></pre>
+<h1 id="environment-variable">Environment Variable<a class="headerlink" href="#environment-variable" title="Permanent link"></a></h1>
+<h2 id="glauth-role-cd_glauth">GLAuth (role <code>cd_glauth</code>)<a class="headerlink" href="#glauth-role-cd_glauth" title="Permanent link"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Environment Variable</th>
+<th>Default Value</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GLAUTH_NAMESPACE</td>
+<td>sterling-cdnode01-glauth</td>
+<td>No</td>
+<td>Namespace for GLAuth</td>
+</tr>
+<tr>
+<td>GLAUTH_BASE_DN</td>
+<td>dc=company,dc=com</td>
+<td>No</td>
+<td>Base DN of the LDAP tree</td>
+</tr>
+<tr>
+<td>GLAUTH_BIND_PASSW0RD</td>
+<td>random</td>
+<td>No</td>
+<td>Password of the bind user <code>ldapbind01</code></td>
+</tr>
+<tr>
+<td>GLAUTH_UNIVERSAL_PASSW0RD</td>
+<td>passw0rd</td>
+<td>No</td>
+<td>Password of the users <code>cdadmin01</code> and <code>cduser01</code></td>
+</tr>
+<tr>
+<td>GLAUTH_SERVICE_TYPE</td>
+<td>ClusterIP</td>
+<td>No</td>
+<td>Service type for GLAuth (ClusterIP, NodePort or LoadBalancer)</td>
+</tr>
+<tr>
+<td>GLAUTH_DEBUG</td>
+<td>false</td>
+<td>No</td>
+<td>Enable debug log of GLAuth</td>
+</tr>
+</tbody>
+</table>
+<h2 id="connectdirect-role-cd_deploy">Connect:Direct (role <code>cd_deploy</code>)<a class="headerlink" href="#connectdirect-role-cd_deploy" title="Permanent link"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Environment Variable</th>
+<th>Default Value</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ENTITLED_REGISTRY_KEY</td>
+<td>-</td>
+<td>Yes</td>
+<td>Entitlement registry key</td>
+</tr>
+<tr>
+<td>CD_NAMESPACE</td>
+<td>sterling-cdnode01-dev</td>
+<td>No</td>
+<td>Namespace for C:D application</td>
+</tr>
+<tr>
+<td>CD_NODENAME</td>
+<td>CDNODE01</td>
+<td>No</td>
+<td>Specify the nodename of C:D</td>
+</tr>
+<tr>
+<td>CD_VERSION</td>
+<td>6.5.0.0-iFix005-2026-11-26</td>
+<td>No</td>
+<td>Version of C:D container to deploy</td>
+</tr>
+<tr>
+<td>CD_ADMINPASSWORD</td>
+<td>passw0rd</td>
+<td>No</td>
+<td>Password for C:D Admin</td>
+</tr>
+<tr>
+<td>CD_APPUSER_PWD</td>
+<td>passw0rd</td>
+<td>No</td>
+<td>Password for C:D User</td>
+</tr>
+<tr>
+<td>CD_LOCALCERTPASSPHRASE</td>
+<td>changeit</td>
+<td>No</td>
+<td>Passphrase for local certificate</td>
+</tr>
+<tr>
+<td>CD_KEYSTOREPASSWORD</td>
+<td>changeit</td>
+<td>No</td>
+<td>Password for keystore</td>
+</tr>
+<tr>
+<td>CD_LICENSE_TYPE</td>
+<td>non-prod</td>
+<td>No</td>
+<td>License type for C:D (prod or non-prod)</td>
+</tr>
+<tr>
+<td>CD_SERVICE_TYPE</td>
+<td>NodePort</td>
+<td>No</td>
+<td>Service type for C:D (NodePort or Load Balancer)</td>
+</tr>
+<tr>
+<td>CD_HPA_MIN_REPLICAS</td>
+<td>1</td>
+<td>No</td>
+<td>Minimum number of replicas for HPA</td>
+</tr>
+<tr>
+<td>CD_EXISTING_CLAIMNAME</td>
+<td></td>
+<td>No</td>
+<td>Previous Existing Persistent Volume Claim</td>
+</tr>
+<tr>
+<td>STORAGE_CLASS_RWO</td>
+<td></td>
+<td>No</td>
+<td>Custom Storage Class fo ReadWriteOnce</td>
+</tr>
+<tr>
+<td>STORAGE_CLASS_RWX</td>
+<td></td>
+<td>No</td>
+<td>Custom Storage Class fo ReadWriteMany</td>
+</tr>
+<tr>
+<td>CD_STORAGE_CAPACITY</td>
+<td>1Gi</td>
+<td>No</td>
+<td>Storage capacity to be allocated to the container</td>
+</tr>
+<tr>
+<td>CD_CPU_LIMITS</td>
+<td>500m</td>
+<td>No</td>
+<td>CPU limit for the container</td>
+</tr>
+<tr>
+<td>CD_MEM_LIMITS</td>
+<td>2000Mi</td>
+<td>No</td>
+<td>Memory limit for the container</td>
+</tr>
+<tr>
+<td>CD_EPHEMERAL_STORAGE_LIMITS</td>
+<td>5Gi</td>
+<td>No</td>
+<td>Ephemeral storage limit for the container</td>
+</tr>
+<tr>
+<td>CD_CPU_REQUESTS</td>
+<td>500m</td>
+<td>No</td>
+<td>CPU request for the container</td>
+</tr>
+<tr>
+<td>CD_MEM_REQUESTS</td>
+<td>2000Mi</td>
+<td>No</td>
+<td>Memory request for the container</td>
+</tr>
+<tr>
+<td>CD_EPHEMERAL_STORAGE_REQUESTS</td>
+<td>3Gi</td>
+<td>No</td>
+<td>Ephemeral storage request for the container</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ldap-section-of-connectdirect-role-cd_deploy">LDAP section of Connect:Direct (role <code>cd_deploy</code>)<a class="headerlink" href="#ldap-section-of-connectdirect-role-cd_deploy" title="Permanent link"></a></h2>
+<p>The playbook already sets these variables for GLAuth (see above). Each one can also be set with an environment variable when the role <code>cd_deploy</code> is used alone.</p>
+<table>
+<thead>
+<tr>
+<th>Environment Variable</th>
+<th>Default</th>
+<th>Chart value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CD_LDAP_ENABLED</td>
+<td>false</td>
+<td>ldap.enabled</td>
+</tr>
+<tr>
+<td>CD_LDAP_HOST</td>
+<td></td>
+<td>ldap.host</td>
+</tr>
+<tr>
+<td>CD_LDAP_PORT</td>
+<td></td>
+<td>ldap.port</td>
+</tr>
+<tr>
+<td>CD_LDAP_DOMAIN</td>
+<td></td>
+<td>ldap.domain</td>
+</tr>
+<tr>
+<td>CD_LDAP_TLS</td>
+<td>false</td>
+<td>ldap.tls</td>
+</tr>
+<tr>
+<td>CD_LDAP_START_TLS</td>
+<td>false</td>
+<td>ldap.startTls</td>
+</tr>
+<tr>
+<td>CD_LDAP_CA_CERT</td>
+<td></td>
+<td>ldap.caCert</td>
+</tr>
+<tr>
+<td>CD_LDAP_TLS_REQCERT</td>
+<td>never</td>
+<td>ldap.tlsReqcert</td>
+</tr>
+<tr>
+<td>CD_LDAP_DEFAULT_BIND_DN</td>
+<td></td>
+<td>ldap.defaultBindDn</td>
+</tr>
+<tr>
+<td>CD_LDAP_DEFAULT_AUTHTOK_TYPE</td>
+<td></td>
+<td>ldap.defaultAuthtokType</td>
+</tr>
+<tr>
+<td>CD_LDAP_DEFAULT_AUTHTOK</td>
+<td></td>
+<td>ldap.defaultAuthtok</td>
+</tr>
+<tr>
+<td>CD_LDAP_CLIENT_VALIDATION</td>
+<td>false</td>
+<td>ldap.clientValidation</td>
+</tr>
+<tr>
+<td>CD_LDAP_CLIENT_CERT</td>
+<td></td>
+<td>ldap.clientCert</td>
+</tr>
+<tr>
+<td>CD_LDAP_CLIENT_KEY</td>
+<td></td>
+<td>ldap.clientKey</td>
+</tr>
+<tr>
+<td>CD_LDAP_OVERRIDE_SHELL_ENABLED</td>
+<td>false</td>
+<td>ldap.override_shell_enabled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> in the playbook <code>deploy_cd_glauth.yml</code> these values are fixed in the <code>vars</code> of the play and take precedence over the <code>CD_LDAP_*</code> environment variables. To change them, edit the playbook.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.instant.progress", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.expand"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
