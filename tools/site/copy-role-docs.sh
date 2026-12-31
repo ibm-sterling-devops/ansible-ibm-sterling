@@ -14,6 +14,8 @@ copyDoc cd_deploy
 copyDoc cd_glauth
 copyDoc cdws_deploy
 copyDoc cert_manager
+copyDoc cert_manager_ca
+copyDoc cert_manager_certificate
 copyDoc cloudbeaver
 copyDoc db2_console
 copyDoc itx_rs_deploy

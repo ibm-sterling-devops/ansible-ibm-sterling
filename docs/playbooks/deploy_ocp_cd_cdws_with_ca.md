@@ -81,7 +81,7 @@ ansible-playbook playbooks/deploy_cd_cdws_with_ca.yml
 
 The `*-public-cert` Secrets have **no private key**, so they can be shared with partners and clients.
 
-The CA has 10 years of validity and the issued certificates have 3 years. The private key of the CA exists only in the Secret `sterling-ca-secret`. See [CA storage and backup](../../roles/cert_manager_ca/README.md).
+The CA has 10 years of validity and the issued certificates have 3 years. The private key of the CA exists only in the Secret `sterling-ca-secret`. See [CA storage and backup](../roles/cert_manager_ca.md#ca-storage-and-backup).
 
 To export the CA certificate:
 
