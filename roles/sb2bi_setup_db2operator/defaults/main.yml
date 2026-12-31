@@ -113,8 +113,8 @@ storage_class_matrix:
 db2_size: "{{ lookup('env', 'DB2_SIZE') | default('small', true) | lower }}"
 db2_size_matrix:
   small:
-    cpu: "4"
-    memory: "8Gi"
+    cpu: "2"
+    memory: "4Gi"
   medium:
     cpu: "6"
     memory: "12Gi"

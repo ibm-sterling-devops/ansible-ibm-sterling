@@ -8,7 +8,29 @@
       - "Image ........................ {{ ibm_catalog_image }}"
       - "State ........................ {{ ibm_catalog_state }}"
 
+- name: Check if IBM Operator Catalog is already installed and ready
+  kubernetes.core.k8s_info:
+    api_version: operators.coreos.com/v1alpha1
+    kind: CatalogSource
+    name: "{{ ibm_catalog_name }}"
+    namespace: "{{ ibm_catalog_namespace }}"
+  register: catalog_existing
+
+- name: Set IBM Operator Catalog already installed fact
+  ansible.builtin.set_fact:
+    ibm_catalog_installed: >-
+      {{ ibm_catalog_state == 'present'
+         and catalog_existing.resources | length > 0
+         and catalog_existing.resources[0].spec.image | default('') == ibm_catalog_image
+         and catalog_existing.resources[0].status.connectionState.lastObservedState | default('') == 'READY' }}
+
+- name: Skip, IBM Operator Catalog is already installed and ready
+  when: ibm_catalog_installed | bool
+  ansible.builtin.debug:
+    msg: "IBM Operator Catalog '{{ ibm_catalog_name }}' already installed and READY, skipping"
+
 - name: Create IBM Operator Catalog
+  when: not ibm_catalog_installed | bool
   kubernetes.core.k8s:
     state: "{{ ibm_catalog_state }}"
     definition:
@@ -29,7 +51,9 @@
             interval: "{{ ibm_catalog_update_interval }}"
 
 - name: Wait for IBM Operator Catalog to be ready
-  when: ibm_catalog_state == "present"
+  when:
+    - ibm_catalog_state == "present"
+    - not ibm_catalog_installed | bool
   kubernetes.core.k8s_info:
     api_version: operators.coreos.com/v1alpha1
     kind: CatalogSource

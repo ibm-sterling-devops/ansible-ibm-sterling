@@ -2,63 +2,79 @@
 # Install Db2 Operator
 # Note: IBM Catalog should already be installed via ibm_catalog role
 
-- name: Check if IBM Operator Catalog exists
+- name: Check if Db2 Operator is already installed
   kubernetes.core.k8s_info:
     api_version: operators.coreos.com/v1alpha1
-    kind: CatalogSource
-    name: "{{ db2_operator_source }}"
-    namespace: openshift-marketplace
-  register: catalog_check
-  failed_when: false
+    kind: ClusterServiceVersion
+    namespace: "{{ db2_operator_namespace }}"
+  register: csv_existing
 
-- name: Verify IBM Operator Catalog is available
-  ansible.builtin.assert:
-    that:
-      - catalog_check.resources is defined
-      - catalog_check.resources | length > 0
-    fail_msg: |
-      IBM Operator Catalog '{{ db2_operator_source }}' not found.
-      Please install it first using the ibm_catalog role.
-    success_msg: "IBM Operator Catalog '{{ db2_operator_source }}' is available"
+- name: Set Db2 Operator already installed fact
+  ansible.builtin.set_fact:
+    db2_operator_installed: >-
+      {{ (csv_existing.resources | selectattr('metadata.name', 'search', 'db2u-operator')
+          | selectattr('status.phase', 'defined') | selectattr('status.phase', 'equalto', 'Succeeded') | list | length) > 0 }}
 
-- name: Create operator namespace '{{ db2_operator_namespace }}'
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: "{{ db2_operator_namespace }}"
-        labels:
-          app.kubernetes.io/name: db2-operator
+- name: Install Db2 Operator (catalog, namespace, OperatorGroup and Subscription)
+  when: not db2_operator_installed | bool
+  block:
+    - name: Check if IBM Operator Catalog exists
+      kubernetes.core.k8s_info:
+        api_version: operators.coreos.com/v1alpha1
+        kind: CatalogSource
+        name: "{{ db2_operator_source }}"
+        namespace: openshift-marketplace
+      register: catalog_check
+      failed_when: false
 
-- name: Create OperatorGroup for Db2 (AllNamespaces mode)
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: operators.coreos.com/v1
-      kind: OperatorGroup
-      metadata:
-        name: db2-operator-group
-        namespace: "{{ db2_operator_namespace }}"
-      spec:
-        targetNamespaces: []
+    - name: Verify IBM Operator Catalog is available
+      ansible.builtin.assert:
+        that:
+          - catalog_check.resources is defined
+          - catalog_check.resources | length > 0
+        fail_msg: |
+          IBM Operator Catalog '{{ db2_operator_source }}' not found.
+          Please install it first using the ibm_catalog role.
+        success_msg: "IBM Operator Catalog '{{ db2_operator_source }}' is available"
 
-- name: Create Subscription for Db2 Operator
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: operators.coreos.com/v1alpha1
-      kind: Subscription
-      metadata:
-        name: ibm-db2uoperator
-        namespace: "{{ db2_operator_namespace }}"
-      spec:
-        channel: "{{ db2_operator_channel }}"
-        name: db2u-operator
-        source: "{{ db2_operator_source }}"
-        sourceNamespace: openshift-marketplace
-        installPlanApproval: Automatic
+    - name: Create operator namespace '{{ db2_operator_namespace }}'
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: "{{ db2_operator_namespace }}"
+            labels:
+              app.kubernetes.io/name: db2-operator
+
+    - name: Create OperatorGroup for Db2 (AllNamespaces mode)
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: operators.coreos.com/v1
+          kind: OperatorGroup
+          metadata:
+            name: db2-operator-group
+            namespace: "{{ db2_operator_namespace }}"
+          spec:
+            targetNamespaces: []
+
+    - name: Create Subscription for Db2 Operator
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: operators.coreos.com/v1alpha1
+          kind: Subscription
+          metadata:
+            name: ibm-db2uoperator
+            namespace: "{{ db2_operator_namespace }}"
+          spec:
+            channel: "{{ db2_operator_channel }}"
+            name: db2u-operator
+            source: "{{ db2_operator_source }}"
+            sourceNamespace: openshift-marketplace
+            installPlanApproval: Automatic
 
 - name: Wait for Db2 Operator to be installed
   kubernetes.core.k8s_info:

@@ -8,6 +8,29 @@
       - "Operand Namespace ........................ {{ cert_manager_namespace }}"
       - "Channel .................................. {{ cert_manager_channel }}"
 
+- name: Check if cert-manager is already installed and ready
+  when: cert_manager_action == "install"
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    name: cert-manager-webhook
+    namespace: "{{ cert_manager_namespace }}"
+  register: cert_manager_webhook_existing
+
+- name: Set cert-manager already installed fact
+  ansible.builtin.set_fact:
+    cert_manager_installed: >-
+      {{ cert_manager_action == 'install'
+         and cert_manager_webhook_existing.resources | default([]) | length > 0
+         and cert_manager_webhook_existing.resources[0].status.readyReplicas | default(0) > 0 }}
+
+- name: Skip, cert-manager is already installed and ready
+  when: cert_manager_installed | bool
+  ansible.builtin.debug:
+    msg: "cert-manager already installed and ready in namespace '{{ cert_manager_namespace }}', skipping"
+
 - name: "Execute the chosen action"
   ansible.builtin.include_tasks: "tasks/provider/{{ cert_manager_provider }}/{{ cert_manager_action }}.yml"
-  when: cert_manager_action != "none"
+  when:
+    - cert_manager_action != "none"
+    - not cert_manager_installed | bool

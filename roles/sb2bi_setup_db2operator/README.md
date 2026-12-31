@@ -25,7 +25,7 @@ This role automates the deployment of a dedicated IBM Db2 instance for Sterling 
 | `db2_database_name` | `BLUDB` | No | Database name |
 | `db2_version` | `s11.5.9.0-cn9` | No | Db2 version (`s11.5.9.0-cn9`, `s12.1.6.0`) |
 | `db2_license_key` | empty | No | Db2 license key (empty = Community Edition) |
-| `db2_size` | `small` (env `DB2_SIZE`) | No | Resource profile of the `db2u` container (requests = limits): `small` = 4 CPU / 8Gi, `medium` = 6 CPU / 12Gi, `large` = 8 CPU / 16Gi, `2xlarge` = 12 CPU / 32Gi |
+| `db2_size` | `small` (env `DB2_SIZE`) | No | Resource profile of the `db2u` container (requests = limits): `small` = 2 CPU / 4Gi, `medium` = 6 CPU / 12Gi, `large` = 8 CPU / 16Gi, `2xlarge` = 12 CPU / 32Gi |
 | `db2_cpu` | from `db2_size` (env `DB2_CPU`) | No | Overrides the CPU of the profile |
 | `db2_memory` | from `db2_size` (env `DB2_MEMORY`) | No | Overrides the memory of the profile |
 | `db2_log_file_size` | `16384` (env `DB2_LOG_FILE_SIZE`) | No | `LOGFILSIZ` (4KB pages) |

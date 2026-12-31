@@ -23,7 +23,7 @@ Deploy and configure an IBM Db2 instance for IBM Sterling Control Center using t
 | `db2_instance_name` | `db2inst1` | No | Db2 instance name |
 | `db2_version` | `s11.5.9.0-cn9` | No | Db2 version (`s11.5.9.0-cn9`, `s12.1.6.0`) |
 | `db2_license_key` | empty | No | Db2 license key (empty = Community Edition) |
-| `db2_size` | `small` (env `DB2_SIZE`) | No | Resource profile of the `db2u` container: `small` = 4 CPU / 8Gi, `medium` = 6 / 12Gi, `large` = 8 / 16Gi, `2xlarge` = 12 / 32Gi |
+| `db2_size` | `small` (env `DB2_SIZE`) | No | Resource profile of the `db2u` container: `small` = 2 CPU / 4Gi, `medium` = 6 / 12Gi, `large` = 8 / 16Gi, `2xlarge` = 12 / 32Gi |
 | `db2_cpu` / `db2_memory` | from `db2_size` (env `DB2_CPU` / `DB2_MEMORY`) | No | Override the profile values |
 | `db2_log_file_size` / `db2_log_primary` / `db2_log_secondary` | `16384` / `20` / `40` | No | `LOGFILSIZ` / `LOGPRIMARY` / `LOGSECOND` |
 | `storage_class_rwo` / `storage_class_rwx` | Auto-detect | No | Storage classes |
