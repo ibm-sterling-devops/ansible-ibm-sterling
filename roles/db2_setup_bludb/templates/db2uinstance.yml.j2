@@ -1,0 +1,83 @@
+---
+apiVersion: db2u.databases.ibm.com/v1
+kind: Db2uInstance
+metadata:
+  name: "{{ db2_instance_name }}"
+  namespace: "{{ db2_namespace }}"
+  labels:
+    app.kubernetes.io/name: db2
+    app.kubernetes.io/instance: "{{ db2_instance_name }}"
+    app.kubernetes.io/managed-by: ansible
+spec:
+  license:
+    accept: true
+{% if db2_license_key | length > 0 %}
+    value: "{{ db2_license_key }}"
+{% endif %}
+  nodes: 1
+  version: "{{ db2_version }}"
+  account:
+    imagePullSecrets:
+      - "{{ db2_registry_secret }}"
+    securityConfig:
+      privilegedSysctlInit: true
+  podTemplate:
+    db2u:
+      resource:
+        db2u:
+          requests:
+            cpu: "{{ db2_cpu }}"
+            memory: "{{ db2_memory }}"
+          limits:
+            cpu: "{{ db2_cpu }}"
+            memory: "{{ db2_memory }}"
+  environment:
+    dbType: "{{ db2_db_type }}"
+    databases:
+      - name: "{{ db2_database_name }}"
+  storage:
+    - name: meta
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: "{{ db2_meta_storage_size }}"
+        storageClassName: "{{ db2_storage_class_rwx }}"
+    - name: data
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "{{ db2_data_storage_size }}"
+        storageClassName: "{{ db2_storage_class_rwo }}"
+    - name: backup
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: "{{ db2_backup_storage_size }}"
+        storageClassName: "{{ db2_storage_class_rwx }}"
+    - name: archivelogs
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: "{{ db2_logs_storage_size }}"
+        storageClassName: "{{ db2_storage_class_rwx }}"
+    - name: tempts
+      type: create
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "{{ db2_temp_storage_size }}"
+        storageClassName: "{{ db2_storage_class_rwo }}"

@@ -20,8 +20,6 @@ docs/playbooks/dev*
 temporary
 temporary/*
 resultado.txt
-playbooks/deploy_db2_operator.yml
-roles/db2_setup_bludb
 roles/cd_deploy/templates/dev*
 operator
 

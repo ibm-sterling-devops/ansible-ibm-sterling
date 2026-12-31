@@ -1,0 +1,64 @@
+---
+- name: Retrieve entitled_registry_key from existing cluster secret if not set
+  when: entitled_registry_key | length == 0
+  block:
+    - name: Try to get entitled key from existing namespaces
+      ansible.builtin.shell: >
+        set -o pipefail;
+        oc get secrets -A --field-selector=metadata.name=ibm-entitlement-key -o json 2>/dev/null
+        | jq -r '.items[0].data[".dockerconfigjson"]' | base64 -d | jq -r '.auths["cp.icr.io"].password'
+      args:
+        executable: /bin/bash
+      register: _extracted_entitled_key
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Set entitled_registry_key from cluster secret
+      ansible.builtin.set_fact:
+        entitled_registry_key: "{{ _extracted_entitled_key.stdout | trim }}"
+      when: _extracted_entitled_key.rc == 0 and (_extracted_entitled_key.stdout | trim | length > 0)
+      no_log: true
+
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - entitled_registry_key | length > 0
+      - db2_namespace | length > 0
+      - db2_instance_name | length > 0
+      - db2_database_name | length > 0
+    fail_msg: "Set ENTITLED_REGISTRY_KEY (or have an 'ibm-entitlement-key' secret in the cluster), DB2_NAMESPACE, DB2_INSTANCE_NAME and DB2_DATABASE_NAME."
+
+- name: Check Db2uInstance CRD (Db2 operator installed)
+  kubernetes.core.k8s_info:
+    api_version: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: db2uinstances.db2u.databases.ibm.com
+  register: _db2_crd
+
+- name: Fail if Db2 operator is not installed
+  ansible.builtin.assert:
+    that: _db2_crd.resources | length > 0
+    fail_msg: "CRD db2uinstances.db2u.databases.ibm.com not found. Run role db2_operator first (playbooks/tools/db2_operator.yml)."
+
+- name: Lookup storage classes
+  kubernetes.core.k8s_info:
+    kind: StorageClass
+  register: _db2_storageclasses
+
+- name: Validate storage classes exist in the cluster
+  ansible.builtin.assert:
+    that:
+      - db2_storage_class_rwo in (_db2_storageclasses.resources | map(attribute='metadata.name') | list)
+      - db2_storage_class_rwx in (_db2_storageclasses.resources | map(attribute='metadata.name') | list)
+    fail_msg: >-
+      Storage class not found (RWO: {{ db2_storage_class_rwo }}, RWX: {{ db2_storage_class_rwx }}).
+      Set STORAGE_CLASS_RWO and STORAGE_CLASS_RWX. Available: {{ _db2_storageclasses.resources | map(attribute='metadata.name') | join(', ') }}
+
+- name: Display Db2 configuration
+  ansible.builtin.debug:
+    msg:
+      - "Instance ...... {{ db2_namespace }}/{{ db2_instance_name }} ({{ db2_version }})"
+      - "Database ...... {{ db2_database_name }} ({{ db2_db_type }})"
+      - "Resources ..... {{ db2_cpu }} CPU, {{ db2_memory }}"
+      - "Storage ....... RWX {{ db2_storage_class_rwx }} / RWO {{ db2_storage_class_rwo }}"

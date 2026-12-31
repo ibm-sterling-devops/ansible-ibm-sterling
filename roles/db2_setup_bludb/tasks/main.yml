@@ -1,0 +1,15 @@
+---
+- name: Check variables
+  ansible.builtin.include_tasks: 01_check_vars.yml
+
+- name: Create namespace and pull secret
+  ansible.builtin.include_tasks: 02_create_namespace_secrets.yml
+
+- name: Deploy Db2 instance
+  ansible.builtin.include_tasks: 03_deploy_db2_instance.yml
+
+- name: Wait for Db2 instance
+  ansible.builtin.include_tasks: 04_wait_for_ready.yml
+
+- name: Display information
+  ansible.builtin.include_tasks: 05_display_info.yml

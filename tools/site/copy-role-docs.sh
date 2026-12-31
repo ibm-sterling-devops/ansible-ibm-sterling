@@ -18,6 +18,9 @@ copyDoc cert_manager_ca
 copyDoc cert_manager_certificate
 copyDoc cloudbeaver
 copyDoc db2_console
+copyDoc db2_operator
+copyDoc db2_setup_bludb
+copyDoc ibm_catalog
 copyDoc itx_rs_deploy
 copyDoc itxa_deploy
 copyDoc itxa_deploy_db2

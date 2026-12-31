@@ -1,0 +1,17 @@
+---
+- name: Deploy IBM Db2 using Db2 Operator for IBM Sterling B2Bi
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: ibm_catalog
+      when: ibm_catalog_enabled | default(true) | bool
+
+    - role: db2_operator
+      when: db2_operator_enabled | default(true) | bool
+
+    - role: sb2bi_setup_db2operator
+      when: sb2bi_setup_db2operator_enabled | default(true) | bool
+
+# Made with Bob

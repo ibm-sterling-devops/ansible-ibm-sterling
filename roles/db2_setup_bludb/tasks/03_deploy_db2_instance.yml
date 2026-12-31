@@ -1,0 +1,5 @@
+---
+- name: "Create Db2uInstance {{ db2_instance_name }}"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'db2uinstance.yml.j2') }}"

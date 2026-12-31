@@ -35,6 +35,7 @@ nav:
   - "Tools":
       - "Cert Manager": playbooks/tools_deploy_cert_manager.md
       - "CloudBeaver CE": playbooks/tools_deploy_cloudbeaver.md
+      - "Db2 Operator and BLUDB instance": playbooks/tools_deploy_db2_operator.md
       - "Kafka": playbooks/tools_deploy_kafka.md
       - "Kowl": playbooks/tools_deploy_kowl.md
       - "MinIO S3 storage": playbooks/tools_deploy_minio.md

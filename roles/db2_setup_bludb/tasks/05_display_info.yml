@@ -1,0 +1,20 @@
+---
+- name: Get Db2 services
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Service
+    namespace: "{{ db2_namespace }}"
+    label_selectors:
+      - "app={{ db2_instance_name }}"
+  register: _db2_services
+
+- name: Display Db2 information
+  vars:
+    engn_svcs: "{{ _db2_services.resources | selectattr('metadata.name', 'search', 'engn-svc') | list }}"
+  ansible.builtin.debug:
+    msg:
+      - "Db2 instance '{{ db2_instance_name }}' is Ready in namespace '{{ db2_namespace }}'"
+      - "Database ........ {{ db2_database_name }}"
+      - "Service ........ {{ (engn_svcs | first).metadata.name if engn_svcs | length > 0 else 'N/A' }} (port 50000, SSL 50001)"
+      - "User ............ db2inst1 (password in secret {{ db2_instance_secret }}, key 'password')"
+      - "Connect ......... oc exec -it c-{{ db2_instance_name | lower }}-db2u-0 -n {{ db2_namespace }} -- su - db2inst1 -c 'db2 connect to {{ db2_database_name }}'"
