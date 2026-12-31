@@ -1,14 +1,14 @@
 # Deploy IBM Sterling Control Center on OpenShift using Ansible Scripts
 
-Playbook will run by default the version `6.4.2.0_2025-11-18` of Sterling Control Center (variable `SCC_VERSION`, role `scc_deploy`), but take care of Kubernetes/Openshift version is supported
+Playbook will run by default the version `6.4.3.0.iFix03_2026-12-11` of Sterling Control Center (variable `SCC_VERSION`, role `scc_deploy`), but take care of Kubernetes/Openshift version is supported
 
 | Sterling Control Center   | OpenShift           | Kubernetes          | helm-chart | Current version |
 |---------------------------|---------------------|---------------------|------------|-----------------|
-| 6.4.3.0.iFix03_2026-12-11 | >= 4.19 and <= 4.22 | >=1.32 and <=1.37   | 4.3.3    | No              |
+| 6.4.3.0.iFix03_2026-12-11 | >= 4.19 and <= 4.22 | >=1.32 and <=1.37   | 4.3.3    | Yes (default)   |
 | 6.4.3.0.iFix02_2026-11-19 | >= 4.19 and <= 4.22 | >=1.32 and <=1.37   | 4.3.2    | No              |
 | 6.4.2.0.iFix11_2026-12-11 | >= 4.16 and <= 4.22 | >=1.31 and <=1.36   | 4.2.14   | No              |
 | 6.4.2.0.iFix10_2026-11-19 | >= 4.16 and <= 4.22 | >=1.31 and <=1.36   | 4.2.13   | No              |
-| 6.4.2.0_2025-11-18        | >= 4.16 and <= 4.19 | >=1.31 and <=1.34   | 4.2.0    | Yes (default)   |
+| 6.4.2.0_2025-11-18        | >= 4.16 and <= 4.19 | >=1.31 and <=1.34   | 4.2.0    | No              |
 
 
 ## Preparation

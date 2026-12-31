@@ -20,7 +20,7 @@ cert_manager_certificate_issuer_kind: ClusterIssuer
 cert_manager_certificate_dns_names: []
 cert_manager_certificate_ip_addresses: []
 
-cert_manager_certificate_duration: "8760h"       # 1 year
+cert_manager_certificate_duration: "26280h"      # 3 years (CA: 87600h = 10 years)
 cert_manager_certificate_renew_before: "720h"    # 30 days
 cert_manager_certificate_usages:
   - digital signature

@@ -25,6 +25,8 @@
 # Roles: Tools
 
 * [cert_manager](roles/cert_manager.md)
+* [cert_manager_ca](roles/cert_manager_ca.md)
+* [cert_manager_certificate](roles/cert_manager_certificate.md)
 * [cloudbeaver](roles/cloudbeaver.md)
 * [kafka](roles/kafka.md)
 * [kowl](roles/kowl.md)

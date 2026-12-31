@@ -78,6 +78,7 @@ cd_deploy_sum_enabled: 1 # sumEnabled value could either 0 or 1 to disable/enabl
 cd_deploy_registry_secret: ibm-entitlement-key
 cd_deploy_secret: cd-secret
 cd_deploy_cert_secret: cd-certificate-secret
+cd_deploy_public_cert_secret: cd-public-cert # Secret with ONLY the public certificates (keys ca.crt and tls.crt), to share with partners
 # Secret (in cd_namespace) issued by cert-manager with tls.key/tls.crt. When empty, a self-signed certificate is generated with OpenSSL
 cd_cert_manager_secret: "{{ lookup('env', 'CD_CERT_MANAGER_SECRET') | default('', true) }}"
 cd_deploy_values_secret: cd-helm-values # Secret where the helm values file is saved

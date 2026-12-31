@@ -22,6 +22,16 @@ Role Variables
 `cert_manager_ca_namespace` must be the *Cluster Resource Namespace* of cert-manager, because a ClusterIssuer
 looks for its secret there.
 
+CA storage and backup
+-------------------------------------------------------------------------------
+The private key of the CA exists only in the Secret `sterling-ca-secret` in the namespace `cert-manager`. There is no copy
+in a file, Vault or git. Only the public part (`ca.crt`) is copied to the Secrets of the issued certificates (`cd-cert`,
+`cdws-cert`, `ssp-common-cert`) and to the `*-public-cert` Secrets.
+
+If the Secret or the cluster is lost, the CA is lost and all the certificates must be reissued.
+
+It is recommended to export `sterling-ca-secret` (`tls.crt` and `tls.key`) to a vault.
+
 Example Playbook
 -------------------------------------------------------------------------------
 ```yaml

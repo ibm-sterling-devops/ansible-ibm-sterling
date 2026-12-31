@@ -356,8 +356,10 @@ route:
   enabled: true
   # Provide a custom hostname for accessing Control Center Web Application
   host: ""
-  # Provide a custom hostname for accessing Control Center Application
+{% if compatibility_matrix[scc_version].helm_version != '4.2.0' %}
+  # Provide a custom hostname for accessing Control Center Application (not supported by chart 4.2.0)
   internalRouteHost: ""
+{% endif %}
 
 autoscaling:
   enabled: false

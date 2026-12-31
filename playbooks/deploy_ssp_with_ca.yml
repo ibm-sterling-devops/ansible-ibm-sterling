@@ -1,7 +1,8 @@
 # IBM Sterling Secure Proxy (SSP) with the common certificate issued by a cert-manager CA
 #
 # Steps:
-#   1. (optional) install cert-manager operator ........ -e "cert_manager_install_enabled=true"
+#   1. install cert-manager operator (automatic when its CRDs are missing; force/skip with
+#      -e "cert_manager_install_enabled=true|false")
 #   2. create the CA (self-signed ClusterIssuer -> CA -> CA ClusterIssuer)
 #   3. create the SSP common certificate (PKCS12 keystore) in the Configuration Manager namespace
 #   4. deploy ssp_cm_deploy (customCertificate.commonCert enabled) -> ssp_deploy -> ssp_ps_deploy -> ssp_config
@@ -28,10 +29,17 @@
         that: ssp_ca_instanceid | length > 0
         fail_msg: "Environment variable SSP_INSTANCEID is required."
 
+    - name: Check cert-manager CRD
+      kubernetes.core.k8s_info:
+        api_version: apiextensions.k8s.io/v1
+        kind: CustomResourceDefinition
+        name: certificates.cert-manager.io
+      register: cert_manager_crd
+
     - name: Install cert-manager operator
       ansible.builtin.include_role:
         name: cert_manager
-      when: cert_manager_install_enabled | default(false) | bool
+      when: cert_manager_install_enabled | default(cert_manager_crd.resources | length == 0) | bool
 
     - name: Create CA with cert-manager
       ansible.builtin.include_role:

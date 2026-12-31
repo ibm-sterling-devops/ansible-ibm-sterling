@@ -21,6 +21,11 @@
           - cdws_ca_cert_secret_info.resources | length > 0
         fail_msg: "Secret '{{ cdws_ca_cert_secret }}' not found in namespace '{{ cdws_namespace }}'. Create it with role cert_manager_certificate."
 
+    - name: Set public certificates (CA and certificate) from cert-manager secret
+      ansible.builtin.set_fact:
+        cdws_public_ca_crt: "{{ (cdws_ca_cert_secret_info.resources[0].data['ca.crt'] | default(cdws_ca_cert_secret_info.resources[0].data['tls.crt'])) | b64decode }}"
+        cdws_public_tls_crt: "{{ cdws_ca_cert_secret_info.resources[0].data['tls.crt'] | b64decode }}"
+
 - name: Generate self-signed certificate for Connect:Direct Web Services
   when: cdws_ca_cert_secret | length == 0
   block:
@@ -49,6 +54,12 @@
       changed_when: false
       when: openssl_result.rc == 0
 
+    # Self-signed: the certificate is its own CA
+    - name: Set public certificates (CA and certificate) from OpenSSL certificate
+      ansible.builtin.set_fact:
+        cdws_public_ca_crt: "{{ lookup('file', cdws_cert_crt) }}"
+        cdws_public_tls_crt: "{{ lookup('file', cdws_cert_crt) }}"
+
     # Create Certificate for Connect:Direct on Kubernetes
     # CD install script only support extensions .crt, .pem and .cer
     # -----------------------------------------------------------------------------
@@ -72,3 +83,17 @@
           - "  Certificate ........... {{ cdws_cert_crt }}"
           - "  Combined PEM .......... {{ cdws_cert_pem }}"
           - "  Kubernetes secret ..... {{ cdws_deploy_cert_secret }}"
+
+# Public certificates only (no private key), easy to share with partners/clients: keys ca.crt and tls.crt
+- name: Create or update Kubernetes secret with the public certificates (CA and certificate)
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ cdws_deploy_public_cert_secret }}"
+        namespace: "{{ cdws_namespace }}"
+      data:
+        ca.crt: "{{ cdws_public_ca_crt | b64encode }}"
+        tls.crt: "{{ cdws_public_tls_crt | b64encode }}"

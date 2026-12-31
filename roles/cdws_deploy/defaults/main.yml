@@ -44,6 +44,7 @@ cdws_timezone: "{{ lookup('env', 'CDWS_TIMEZONE') | default('America/New_York', 
 cdws_registry_secret: ibm-registry-secret
 cdws_secret: cdws-secret
 cdws_deploy_cert_secret: mycdws-cert-secret
+cdws_deploy_public_cert_secret: cdws-public-cert # Secret with ONLY the public certificates (keys ca.crt and tls.crt), to share with partners
 # Secret (in cdws_namespace) issued by cert-manager (PKCS12 keystore protected by cdws_cacert_password, see role cert_manager_certificate).
 # When set, the OpenSSL certificate is not generated and the Secret is used as secret.caCertSecretName. Empty = previous behavior.
 cdws_ca_cert_secret: "{{ lookup('env', 'CDWS_CA_CERT_SECRET') | default('', true) }}"

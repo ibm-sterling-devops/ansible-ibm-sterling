@@ -36,8 +36,10 @@ export ANSIBLE_CONFIG=./ansible.cfg
 To run playbook the playbook
 
 ```bash 
-ansible-playbook playbooks/tools/certmanager.yml
+ansible-playbook playbooks/tools/cert_manager.yml
 ```
+
+To create a CA with cert-manager and issue certificates, see [Connect:Direct 6.x and WebServices with CA](deploy_ocp_cd_cdws_with_ca.md).
 
 
 ## Environment Variable
@@ -45,3 +47,5 @@ ansible-playbook playbooks/tools/certmanager.yml
 For all environment variables
 
 * Role [cert_manager](../../roles/cert_manager)
+* Role [cert_manager_ca](../../roles/cert_manager_ca)
+* Role [cert_manager_certificate](../../roles/cert_manager_certificate)

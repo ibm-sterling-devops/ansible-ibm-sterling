@@ -10,7 +10,7 @@ scc_action: "{{ lookup('env', 'SCC_ACTION') | default('install', true) }}"
 # Configure SCC instance
 # -----------------------------------------------------------------------------------------------------------------
 scc_instanceid: "{{ lookup('env', 'SCC_INSTANCEID') }}"
-scc_version: "{{ lookup('env', 'SCC_VERSION') | default('6.4.2.0_2025-11-18', true) }}"
+scc_version: "{{ lookup('env', 'SCC_VERSION') | default('6.4.3.0.iFix03_2026-12-11', true) }}"
 
 scc_products: "{{ lookup('env', 'SCC_PRODUCTS') | default('CCM', true) }}" # productEntitlement: "CCD,CCM"
 

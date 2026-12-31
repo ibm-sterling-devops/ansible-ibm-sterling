@@ -1,7 +1,8 @@
 # Connect:Direct (CD) and Connect:Direct Web Services (CDWS) with certificates issued by a cert-manager CA
 #
 # Steps:
-#   1. (optional) install cert-manager operator ........ -e "cert_manager_install_enabled=true"
+#   1. install cert-manager operator (automatic when its CRDs are missing; force/skip with
+#      -e "cert_manager_install_enabled=true|false")
 #   2. create the CA (self-signed ClusterIssuer -> CA -> CA ClusterIssuer)
 #   3. create the CD certificate (secret cd-cert in the CD namespace)
 #   4. install CD (cd_deploy uses the secret instead of OpenSSL)
@@ -24,10 +25,17 @@
     cd_cert_secret_name: cd-cert
     cdws_cert_secret_name: cdws-cert
   tasks:
+    - name: Check cert-manager CRD
+      kubernetes.core.k8s_info:
+        api_version: apiextensions.k8s.io/v1
+        kind: CustomResourceDefinition
+        name: certificates.cert-manager.io
+      register: cert_manager_crd
+
     - name: Install cert-manager operator
       ansible.builtin.include_role:
         name: cert_manager
-      when: cert_manager_install_enabled | default(false) | bool
+      when: cert_manager_install_enabled | default(cert_manager_crd.resources | length == 0) | bool
 
     - name: Create CA with cert-manager
       ansible.builtin.include_role:
