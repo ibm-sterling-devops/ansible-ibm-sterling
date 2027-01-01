@@ -16,6 +16,22 @@
     dest: "{{ my_valuesfile }}"
     mode: "0640"
 
+- name: Save the helm values file as Secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ ssp_values_secret }}"
+        namespace: "{{ ssp_namespace }}"
+        labels:
+          app.kubernetes.io/name: ibm-ssp-engine
+      type: Opaque
+      stringData:
+        values.yml: "{{ lookup('ansible.builtin.file', my_valuesfile) }}"
+  no_log: true
+
 - name: Debug
   ansible.builtin.debug:
     msg:

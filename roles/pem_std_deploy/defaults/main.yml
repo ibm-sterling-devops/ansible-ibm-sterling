@@ -70,6 +70,7 @@ pem_deploy_sa: "ibm-pem-sa"
 pem_deploy_helm: "s0"
 
 pem_deploy_secret: "ibm-pem-secret"
+pem_values_secret: pem-helm-values # Secret where the helm values file is saved
 pem_deploy_db_secret: "ibm-pem-db-secret"
 pem_deploy_cm_prod_secret: "ibm-pem-cm-prod-secret"
 pem_deploy_cm_nonprod_secret: "ibm-pem-cm-nonprod-secret"

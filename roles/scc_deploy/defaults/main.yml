@@ -66,6 +66,7 @@ my_workdir: /tmp
 
 scc_registry_secret: ibm-registry-secret
 scc_secret: ibm-scc-secret
+scc_values_secret: scc-helm-values # Secret where the helm values file is saved
 scc_cert_secret: ibm-scc-certs-secret
 
 scc_jms_secret: scc-jms-secret

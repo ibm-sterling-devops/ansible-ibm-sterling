@@ -35,6 +35,7 @@ my_workdir: /tmp
 
 itxa_registry_secret: ibm-registry-secret
 itxa_user_secret: itxa-user-secret
+itxa_values_secret: itxa-helm-values # Secret where the helm values file is saved
 itxa_db_secret: itxa-db-secret
 itxa_tls_secret: tls-itxa-secret
 itxa_svc_web: "s0-ibm-itxa-prod-itxauiserver"

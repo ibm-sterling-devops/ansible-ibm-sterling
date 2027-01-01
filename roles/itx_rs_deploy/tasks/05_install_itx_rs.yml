@@ -10,6 +10,22 @@
     dest: "{{ my_valuesfile }}"
     mode: "0640"
 
+- name: Save the helm values file as Secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ itx_rs_values_secret }}"
+        namespace: "{{ itx_rs_namespace }}"
+        labels:
+          app.kubernetes.io/name: ibm-itx-rs
+      type: Opaque
+      stringData:
+        values.yml: "{{ lookup('ansible.builtin.file', my_valuesfile) }}"
+  no_log: true
+
 - name: Run Helm install command
   ansible.builtin.command:
     cmd: "helm install --timeout 10m0s -f {{ my_valuesfile }} -n {{ itx_rs_namespace }} s0 {{ my_helmfile }}"

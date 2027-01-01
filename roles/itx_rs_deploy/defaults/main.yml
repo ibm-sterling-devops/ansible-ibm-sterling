@@ -39,6 +39,7 @@ my_workdir: /tmp
 
 itx_rs_registry_secret: ibm-registry-secret
 itx_rs_secret: ibm-itx-rs-secret
+itx_rs_values_secret: itx-rs-helm-values # Secret where the helm values file is saved
 
 # https://github.com/IBM/charts/tree/master/repo/ibm-helm
 compatibility_matrix:

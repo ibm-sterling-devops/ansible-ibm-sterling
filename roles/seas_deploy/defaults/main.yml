@@ -39,6 +39,7 @@ seas_helm_release: "{{ lookup('env', 'SEAS_HELM_RELEASE') | default('s0', true) 
 
 seas_registry_secret: ibm-registry-secret
 seas_secret: ibm-seas-secret
+seas_values_secret: seas-helm-values # Secret where the helm values file is saved
 seas_use_dynamic_provisioning: false
 
 # https://github.com/IBM/charts/tree/master/repo/ibm-helm

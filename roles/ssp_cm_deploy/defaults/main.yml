@@ -45,6 +45,7 @@ ssp_cm_namespace: "ibm-ssp-{{ ssp_cm_instanceid }}-cm"
 
 ssp_cm_registry_secret: ibm-registry-secret
 ssp_cm_secret: ibm-ssp-cm-secret
+ssp_cm_values_secret: ssp-cm-helm-values # Secret where the helm values file is saved
 ssp_cm_keycert_secret: ssp-engine-keycert
 ssp_cm_use_dynamic_provisioning: false
 
